@@ -1,0 +1,22 @@
+// Asol chobi paile "public/images/home/" folder-e rakho, tarpor ekhane path boshao.
+// Jemon: heroDoctor: "/images/home/hero-doctor.png"
+// null thakle placeholder dekhabe.
+export const homeImages: {
+  heroDoctor: string | null; // transparent background-er PNG (cutout) hole sobcheye bhalo
+  heroCard: string | null;
+  video: string | null;
+  lab: string | null;
+  departments: Record<string, (string | null)[]>;
+} = {
+  heroDoctor: null,
+  heroCard: null,
+  video: null,
+  lab: null,
+  departments: {
+    Cardiology: [null, null, null],
+    Neurology: [null, null, null],
+    Pediatrics: [null, null, null],
+    Dermatology: [null, null, null],
+    Orthopedics: [null, null, null],
+  },
+};

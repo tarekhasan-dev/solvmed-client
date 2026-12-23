@@ -1,0 +1,62 @@
+﻿"use client";
+import { Stethoscope, UserRound } from "lucide-react";
+interface RoleSelectorProps {
+  value: "patient" | "doctor";
+  onChange: (role: "patient" | "doctor") => void;
+}
+export default function RoleSelector({
+  value,
+  onChange,
+}: RoleSelectorProps) {
+  const roles = [
+    {
+      value: "patient" as const,
+      label: "Patient",
+      description: "Book and manage appointments",
+      icon: UserRound,
+    },
+    {
+      value: "doctor" as const,
+      label: "Doctor / Clinic",
+      description: "Provide professional care",
+      icon: Stethoscope,
+    },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {roles.map((role) => {
+        const Icon = role.icon;
+        const selected = value === role.value;
+        return (
+          <button
+            key={role.value}
+            type="button"
+            onClick={() => onChange(role.value)}
+            aria-pressed={selected}
+            className={`rounded-xl border p-4 text-left transition ${
+              selected
+                ? "border-[#167C80] bg-[#EAF6F5] ring-1 ring-[#167C80]"
+                : "border-slate-200 bg-white hover:border-slate-300"
+            }`}
+          >
+            <div
+              className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg ${
+                selected
+                  ? "bg-[#167C80] text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              <Icon size={20} />
+            </div>
+            <p className="text-sm font-semibold text-[#102D3A]">
+              {role.label}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              {role.description}
+            </p>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,94 @@
+"use client";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Menu, Phone, X } from "lucide-react";
+const links = [
+  { label: "Home", href: "/" },
+  { label: "Find Doctors", href: "/doctors" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "AI Assistant", href: "/ai-assistant" },
+];
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="absolute inset-x-0 top-0 z-30">
+      <div className="mx-auto flex h-[78px] max-w-[1400px] items-center justify-between px-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5">
+          <Image
+            src="/images/solvmed-mark.png"
+            alt="SolvMed"
+            width={34}
+            height={34}
+            priority
+          />
+          <span className="leading-none">
+            <span className="block text-[22px] font-semibold tracking-tight text-white">
+              SolvMed
+            </span>
+            <span className="mt-0.5 block text-[6.5px] font-medium uppercase tracking-[0.14em] text-white/80">
+              Your health, our priority
+            </span>
+          </span>
+        </Link>
+        <nav className="hidden items-center gap-10 text-[13px] font-medium text-white/90 lg:flex">
+          {links.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="transition hover:text-white"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-5">
+          <a
+            href="tel:+8801700000000"
+            className="hidden items-center gap-2 text-[13px] font-medium text-white/90 transition hover:text-white md:inline-flex"
+          >
+            <Phone size={14} />
+            +880 1700-000000
+          </a>
+          <Link
+            href="/doctors"
+            className="hidden rounded-md bg-white px-5 py-2.5 text-[13px] font-semibold text-[#0A2D4D] transition hover:bg-[#EEF3F8] sm:inline-block"
+          >
+            Appointment
+          </Link>
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen(!open)}
+            className="text-white lg:hidden"
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div className="mx-4 rounded-2xl bg-[#0A2D4D]/95 p-5 shadow-xl backdrop-blur lg:hidden">
+          <nav className="flex flex-col gap-4 text-sm font-medium text-white">
+            {links.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/doctors"
+              onClick={() => setOpen(false)}
+              className="mt-1 rounded-md bg-white px-4 py-2.5 text-center font-semibold text-[#0A2D4D]"
+            >
+              Appointment
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

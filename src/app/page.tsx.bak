@@ -1,0 +1,377 @@
+﻿import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Search,
+  Stethoscope,
+  HeartPulse,
+  Brain,
+  Baby,
+  Activity,
+  Bone,
+  ShieldCheck,
+  CalendarCheck,
+  Clock,
+  Star,
+  Video,
+  MapPin,
+  CheckCircle2,
+  Phone,
+  Mail,
+} from "lucide-react";
+const departments = [
+  { name: "Cardiology", description: "Heart and cardiovascular care", icon: HeartPulse },
+  { name: "Neurology", description: "Brain and nervous system", icon: Brain },
+  { name: "Pediatrics", description: "Healthcare for children", icon: Baby },
+  { name: "Dermatology", description: "Skin, hair and nail care", icon: Activity },
+  { name: "Orthopedics", description: "Bone, joint and muscle care", icon: Bone },
+  { name: "General Medicine", description: "Everyday health and wellness", icon: Stethoscope },
+];
+const doctors = [
+  {
+    name: "Dr. Sarah Ahmed",
+    specialty: "Cardiologist",
+    experience: "12 years experience",
+    fee: "৳ 1,200",
+    rating: "4.9",
+    initials: "SA",
+    color: "bg-rose-100 text-rose-700",
+  },
+  {
+    name: "Dr. Mahmud Hasan",
+    specialty: "Neurologist",
+    experience: "10 years experience",
+    fee: "৳ 1,000",
+    rating: "4.8",
+    initials: "MH",
+    color: "bg-blue-100 text-blue-700",
+  },
+  {
+    name: "Dr. Nusrat Jahan",
+    specialty: "Pediatrician",
+    experience: "8 years experience",
+    fee: "৳ 900",
+    rating: "4.9",
+    initials: "NJ",
+    color: "bg-purple-100 text-purple-700",
+  },
+];
+const benefits = [
+  {
+    icon: ShieldCheck,
+    title: "Verified Specialists",
+    description: "Find qualified healthcare professionals with verified credentials.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Easy Appointment",
+    description: "Book your preferred doctor with a simple and convenient process.",
+  },
+  {
+    icon: Video,
+    title: "Online Consultation",
+    description: "Connect with healthcare professionals from the comfort of home.",
+  },
+  {
+    icon: Clock,
+    title: "Care on Your Time",
+    description: "Explore available schedules and choose a suitable appointment.",
+  },
+];
+export default function HomePage() {
+  return (
+    <main className="min-h-screen bg-white text-slate-800">
+      <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image
+              src="/images/solvmed-mark.png"
+              alt="SolvMed Logo"
+              width={40}
+              height={40}
+              className="h-12 w-12 shrink-0 object-contain"
+            />
+            <span className="text-2xl font-bold tracking-tight text-slate-900">
+              Solv<span className="text-emerald-600">Med</span>
+            </span>
+          </Link>
+          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+            <Link href="/" className="text-emerald-700">Home</Link>
+            <Link href="/doctors" className="transition hover:text-emerald-700">Find Doctors</Link>
+            <Link href="/about" className="transition hover:text-emerald-700">About Us</Link>
+            <Link href="/contact" className="transition hover:text-emerald-700">Contact</Link>
+          </nav>
+          <div className="flex items-center gap-3">
+            <Link href="/login" className="hidden rounded-full px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex">
+              Login
+            </Link>
+            <Link href="/register" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700">
+              Get Started <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </header>
+      <section className="relative overflow-hidden bg-[#f2faf7]">
+        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-emerald-100/70 blur-3xl" />
+        <div className="absolute -bottom-48 -left-40 h-[450px] w-[450px] rounded-full bg-teal-100/60 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 md:py-28 lg:grid-cols-2 lg:px-8">
+          <div>
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Your Health, Our Priority
+            </div>
+            <h1 className="max-w-2xl text-4xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+              Better healthcare
+              <span className="block text-emerald-600">starts with you.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+              Discover trusted doctors, book appointments and take control of your health journey with SolvMed.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Link href="/doctors" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:bg-emerald-700">
+                Find a Doctor <ArrowRight size={17} />
+              </Link>
+              <Link href="/about" className="inline-flex items-center rounded-full border border-slate-200 bg-white px-7 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">
+                Learn More
+              </Link>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-6 border-t border-emerald-100 pt-7">
+              <div>
+                <p className="text-2xl font-bold text-slate-900">Easy</p>
+                <p className="mt-1 text-xs text-slate-500">Appointment Booking</p>
+              </div>
+              <div className="h-10 w-px bg-emerald-100" />
+              <div>
+                <p className="text-2xl font-bold text-slate-900">Trusted</p>
+                <p className="mt-1 text-xs text-slate-500">Healthcare Network</p>
+              </div>
+              <div className="h-10 w-px bg-emerald-100" />
+              <div>
+                <p className="text-2xl font-bold text-slate-900">Secure</p>
+                <p className="mt-1 text-xs text-slate-500">Patient Experience</p>
+              </div>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-lg">
+            <div className="absolute -inset-5 rounded-[2.5rem] bg-emerald-200/40 blur-2xl" />
+            <div className="relative rounded-[2rem] border border-white bg-white p-5 shadow-2xl shadow-emerald-900/10 sm:p-7">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">Find your specialist</p>
+                  <p className="mt-1 text-xs text-slate-500">Start your healthcare journey</p>
+                </div>
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <Stethoscope size={23} />
+                </span>
+              </div>
+              <div className="mt-7 space-y-4">
+                <div className="rounded-xl border border-slate-200 p-4">
+                  <label className="text-xs font-semibold text-slate-500">Specialist or condition</label>
+                  <div className="mt-2 flex items-center gap-3 text-sm text-slate-400">
+                    <Search size={18} />
+                    <span>e.g. Cardiologist, Heart pain</span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 p-4">
+                  <label className="text-xs font-semibold text-slate-500">Your location</label>
+                  <div className="mt-2 flex items-center gap-3 text-sm text-slate-400">
+                    <MapPin size={18} />
+                    <span>City or area</span>
+                  </div>
+                </div>
+                <Link href="/doctors" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                  Search Doctors <ArrowRight size={17} />
+                </Link>
+              </div>
+              <div className="mt-6 flex items-center gap-3 rounded-xl bg-emerald-50 p-4">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                  <CheckCircle2 size={20} />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-slate-800">Your care, made simpler</p>
+                  <p className="mt-1 text-[11px] text-slate-500">Explore doctors and available appointments.</p>
+                </div>
+              </div>
+            </div>
+            <div className="absolute -left-7 top-16 hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:flex">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-50 text-rose-500">
+                <HeartPulse size={20} />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-slate-800">Patient-first care</p>
+                <p className="mt-1 text-[10px] text-slate-500">Your wellbeing matters</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">Our Specialties</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Explore medical departments</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-500">Find the right specialist for your healthcare needs.</p>
+          </div>
+          <Link href="/doctors" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+            View all doctors <ArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {departments.map((department) => {
+            const Icon = department.icon;
+            return (
+              <Link key={department.name} href="/doctors" className="group rounded-2xl border border-slate-100 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-emerald-900/5">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-600 group-hover:text-white">
+                  <Icon size={23} />
+                </span>
+                <h3 className="mt-5 font-bold text-slate-900">{department.name}</h3>
+                <p className="mt-2 text-sm text-slate-500">{department.description}</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                  Explore specialists <ArrowRight size={14} />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+      <section className="bg-slate-50 py-20">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">Meet Our Specialists</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Featured doctors</h2>
+              <p className="mt-3 text-sm text-slate-500">Discover healthcare professionals across different specialties.</p>
+            </div>
+            <Link href="/doctors" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+              Browse doctors <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {doctors.map((doctor) => (
+              <article key={doctor.name} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                <div className="flex h-44 items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100">
+                  <span className={`flex h-24 w-24 items-center justify-center rounded-full border-4 border-white text-2xl font-bold shadow-lg ${doctor.color}`}>
+                    {doctor.initials}
+                  </span>
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">Specialist</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+                      <Star size={14} className="fill-amber-400 text-amber-400" /> {doctor.rating}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900">{doctor.name}</h3>
+                  <p className="mt-1 text-sm font-medium text-emerald-700">{doctor.specialty}</p>
+                  <p className="mt-3 text-xs text-slate-500">{doctor.experience}</p>
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <div>
+                      <p className="text-[11px] text-slate-500">Consultation fee</p>
+                      <p className="mt-1 font-bold text-slate-900">{doctor.fee}</p>
+                    </div>
+                    <Link href="/doctors" className="rounded-full border border-emerald-200 px-4 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-600 hover:text-white">
+                      View Profile
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-5 text-center text-xs text-slate-400">Illustrative doctor profiles for the website preview.</p>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">Simple Process</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Healthcare in three easy steps</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-500">From finding a specialist to managing your appointment, SolvMed keeps things simple.</p>
+        </div>
+        <div className="mt-12 grid gap-8 md:grid-cols-3">
+          {[
+            { number: "01", title: "Find a doctor", description: "Search specialists by department, location or consultation fee.", icon: Search },
+            { number: "02", title: "Book an appointment", description: "Choose an available schedule that works for you.", icon: CalendarCheck },
+            { number: "03", title: "Get the care you need", description: "Attend your appointment and stay connected with your care.", icon: HeartPulse },
+          ].map((step) => {
+            const Icon = step.icon;
+            return (
+              <div key={step.number} className="relative rounded-2xl border border-slate-100 p-7">
+                <div className="flex items-center justify-between">
+                  <span className="text-4xl font-bold text-emerald-100">{step.number}</span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Icon size={22} /></span>
+                </div>
+                <h3 className="mt-6 font-bold text-slate-900">{step.title}</h3>
+                <p className="mt-2 text-sm leading-7 text-slate-500">{step.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <section className="bg-emerald-950 py-20 text-white">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Why SolvMed</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Healthcare that puts people first.</h2>
+            <p className="mt-4 text-sm leading-7 text-emerald-100/70">A more connected way to discover care, manage appointments and stay informed throughout your healthcare journey.</p>
+          </div>
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {benefits.map((benefit) => {
+              const Icon = benefit.icon;
+              return (
+                <div key={benefit.title}>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-emerald-300"><Icon size={23} /></span>
+                  <h3 className="mt-5 font-bold">{benefit.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-emerald-100/65">{benefit.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      <footer className="bg-slate-950 text-slate-300">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+          <div className="lg:col-span-2">
+            <Link href="/" className="inline-flex items-center gap-3 text-2xl font-bold text-white">
+              <Image
+                src="/images/solvmed-mark.png"
+                alt="SolvMed Logo"
+                width={40}
+                height={40}
+                className="h-12 w-12 shrink-0 object-contain"
+              />
+              Solv<span className="text-emerald-400">Med</span>
+            </Link>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">Making healthcare discovery and appointment booking simpler and more accessible.</p>
+          </div>
+          <div>
+            <h3 className="font-bold text-white">Quick Links</h3>
+            <div className="mt-5 flex flex-col gap-3 text-sm text-slate-400">
+              <Link href="/" className="hover:text-emerald-400">Home</Link>
+              <Link href="/doctors" className="hover:text-emerald-400">Find Doctors</Link>
+              <Link href="/about" className="hover:text-emerald-400">About Us</Link>
+              <Link href="/contact" className="hover:text-emerald-400">Contact</Link>
+            </div>
+          </div>
+          <div>
+            <h3 className="font-bold text-white">Contact</h3>
+            <div className="mt-5 flex flex-col gap-4 text-sm text-slate-400">
+              <p className="flex items-center gap-3"><Mail size={16} /> support@solvmed.com</p>
+              <p className="flex items-center gap-3"><Phone size={16} /> Contact support</p>
+            </div>
+            <p className="mt-5 text-xs leading-6 text-slate-500">For emergencies, contact your local emergency service. SolvMed does not replace professional medical advice.</p>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+            <p>© 2026 SolvMed. All rights reserved.</p>
+            <p>Designed for a healthier tomorrow.</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+
+
+
+
