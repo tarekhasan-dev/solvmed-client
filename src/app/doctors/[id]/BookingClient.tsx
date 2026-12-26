@@ -8,7 +8,7 @@ const slots = ["10:00 AM", "11:00 AM", "12:00 PM", "03:00 PM", "04:00 PM", "05:0
 const day = (offset: number) => new Date(Date.now() + 6 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
 const field = "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#15151A]";
 const week = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-type Doctor = { chamberDays?: number[]; name: string; photo?: string; department: string; specialization?: string; qualification?: string[]; experience?: number; location?: string; bio?: string; fee: number };
+type Doctor = { chamber?: { name: string; days: number[]; time: string; slots: string[] }; chamberDays?: number[]; name: string; photo?: string; department: string; specialization?: string; qualification?: string[]; experience?: number; location?: string; bio?: string; fee: number };
 export default function BookingClient() {
   const { id } = useParams<{ id: string }>();
   const [doctor, setDoctor] = useState<Doctor | null>(null);
@@ -79,12 +79,12 @@ export default function BookingClient() {
               <p className="text-sm">{doctor.experience ?? 0} years experience</p>
               <p className="text-sm">{doctor.location}</p>
               <p className="mt-2 text-lg font-bold">Fee: &#2547;{doctor.fee}</p>              <div className="mt-3 rounded-2xl bg-sky-50 p-4">
-                <p className="text-sm font-extrabold">Chamber</p>
+                <p className="text-sm font-extrabold">{doctor.chamber?.name}</p>
                 <p className="text-sm">{doctor.location}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {doctor.chamberDays?.map((n) => <span key={n} className="rounded-full bg-[#0A2D4D] px-3 py-1 text-xs font-bold text-white">{week[n]}</span>)}
                 </div>
-                <p className="mt-2 text-xs text-slate-500">3 days a week</p>
+                <p className="mt-2 text-sm font-bold">Time: {doctor.chamber?.time}</p>
               </div>
               {doctor.bio && <p className="mt-2 text-sm text-slate-600">{doctor.bio}</p>}
             </section>
@@ -107,7 +107,7 @@ export default function BookingClient() {
                 <div>
                   <p className="text-sm font-bold">Time</p>
                   <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
-                    {slots.map((s) => (
+                    {(doctor.chamber?.slots ?? slots).map((s) => (
                       <button key={s} type="button" aria-pressed={timeSlot === s} onClick={() => setTimeSlot(s)} className={`rounded-full border px-2 py-2 text-xs font-bold ${timeSlot === s ? "border-[#15151A] bg-[#15151A] text-white" : "border-slate-200"}`}>{s}</button>
                     ))}
                   </div>

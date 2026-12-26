@@ -17,7 +17,7 @@ const departments = [
 ];
 const empty = { search: "", department: "", location: "", minFee: "", maxFee: "", sort: "rating" };
 const field = "w-full rounded-full border border-slate-200 bg-white px-4 py-3 text-sm text-[#15151A] outline-none focus:border-[#15151A]";
-type Doctor = { _id: string; name: string; department: string; location?: string; fee: number; rating?: number; experience?: number; photo?: string };
+type Doctor = { chamber?: { name: string; days: number[]; time: string; slots: string[] }; _id: string; name: string; department: string; location?: string; fee: number; rating?: number; experience?: number; photo?: string };
 export default function DoctorsPage() {
   const [filters, setFilters] = useState(empty);
   const [page, setPage] = useState(1);
@@ -117,7 +117,13 @@ export default function DoctorsPage() {
                       <div className="flex flex-1 flex-col p-5">
                         <h3 className="truncate text-lg font-bold">{d.name}</h3>
                         <p className="text-sm text-slate-500 group-hover:text-white/70">{d.department}{d.experience ? <> &middot; {d.experience} years</> : null}</p>
-                        <p className="mt-2 flex items-center gap-2 text-xs text-slate-500 group-hover:text-white/70"><MapPin size={14} className="shrink-0" /> {d.location || "Location not listed"}</p>
+                        <p className="mt-2 flex items-center gap-2 text-xs text-slate-500 group-hover:text-white/70"><MapPin size={14} className="shrink-0" /> {d.location || "Location not listed"}</p>                        {d.chamber && (
+                          <div className="mt-3 rounded-2xl bg-sky-50 p-3 text-xs text-[#15151A]">
+                            <p className="font-extrabold">{d.chamber.name}</p>
+                            <p className="mt-1">{d.chamber.days.map((n) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][n]).join(", ")}</p>
+                            <p>{d.chamber.time}</p>
+                          </div>
+                        )}
                         <Link href={`/doctors/${d._id}`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#15151A] py-3 text-sm font-bold text-white transition group-hover:bg-white group-hover:text-[#15151A]">Book Now <ArrowUpRight size={15} /></Link>
                       </div>
                     </motion.article>
