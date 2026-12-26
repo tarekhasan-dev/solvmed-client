@@ -75,7 +75,6 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
               )}{picked && history.length === 0 ? (
                 <>
                   <p aria-live="polite" className="rounded-2xl bg-sky-50 p-3 text-sm">I have shown <strong>{picked}</strong> doctors for you.</p>
-                  <button type="button" onClick={reset} className="flex w-full items-center justify-center gap-2 rounded-full border border-[#0B6FAE] bg-sky-50 px-4 py-2.5 text-xs font-bold text-[#0A2D4D] hover:bg-sky-100"><Bot size={14} /> Need suggestion?</button>
                 </>
               ) : (
                 <>
@@ -87,7 +86,6 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
                   </div>
                 </>
               )}
-              {history.length > 0 && <button type="button" onClick={reset} className="flex w-full items-center justify-center gap-2 rounded-full border border-[#0B6FAE] bg-sky-50 px-4 py-2.5 text-xs font-bold text-[#0A2D4D] hover:bg-sky-100"><Bot size={14} /> Need suggestion?</button>}
               <form onSubmit={ask} className="flex gap-2">
                     <input aria-label="Message" value={input} maxLength={600} onChange={(e) => setInput(e.target.value)} placeholder="Type your message" className="min-w-0 flex-1 rounded-full bg-[#F2F2F4] px-4 py-2 text-xs outline-none" />
                     <button type="submit" aria-label="Send" disabled={busy} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#15151A] text-white"><Send size={14} /></button>
