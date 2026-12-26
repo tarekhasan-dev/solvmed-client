@@ -1,4 +1,6 @@
 "use client";
+import { FcGoogle } from "react-icons/fc";
+import RememberMe from "./RememberMe";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -6,7 +8,6 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getDashboardPath, loginUser } from "@/lib/auth";
 import AuthTabs from "./AuthTabs";
-import GoogleButton from "./GoogleButton";
 const labelClass =
   "mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-600";
 const inputClass =
@@ -16,7 +17,6 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +34,7 @@ export default function LoginForm() {
         throw new Error("Unable to retrieve user information.");
       }
       toast.success(result.message || "Login successful.");
-      router.replace(getDashboardPath(result.user.role));
+      if (/doctor|clinic|operator|admin/i.test(String(result.user.role))) { router.replace(getDashboardPath(result.user.role)); } else { sessionStorage.setItem("pippa-show", "1"); router.replace("/"); }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Login failed.");
     } finally {
@@ -48,12 +48,13 @@ export default function LoginForm() {
         Welcome Back
       </h1>
       <p className="mt-2 text-[14px] text-slate-500">
-        Sign in to continue your health journey.
+        Sign in with your email and password.
       </p>
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form data-auth="" onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div className="auth-tabs"><Link href="/login" className="on">Sign In</Link><Link href="/register" className="">Sign Up</Link></div>
         <div>
           <label htmlFor="email" className={labelClass}>
-            Email
+            Email address
           </label>
           <input
             id="email"
@@ -91,23 +92,7 @@ export default function LoginForm() {
             </button>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-600">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(event) => setRememberMe(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 accent-[#0B84C6]"
-            />
-            Remember me
-          </label>
-          <a
-            href="#"
-            className="text-[13px] font-semibold text-[#0F2A4A] underline underline-offset-2"
-          >
-            Forgot password?
-          </a>
-        </div>
+        <div className="auth-row"><RememberMe /><Link href="/forgot-password">Forgot password?</Link></div>
         <button
           type="submit"
           disabled={loading}
@@ -121,16 +106,13 @@ export default function LoginForm() {
           ) : (
             "Sign In"
           )}
-        </button>
-      </form>
-      <div className="my-4 flex items-center gap-3 text-[11px] font-medium text-slate-500">
-        <span className="h-px flex-1 border-t border-dashed border-slate-200" />
-        OR
-        <span className="h-px flex-1 border-t border-dashed border-slate-200" />
-      </div>
-      <GoogleButton />
+        </button>        <div className="auth-social">
+          <p className="auth-or">OR</p>
+          <button type="button" disabled title="Coming soon"><FcGoogle size={20} /> Continue with Google</button>
+          <p className="auth-new">New to SolvMed? <Link href="/register">Create an account</Link></p>
+        </div></form>
       <p className="mt-4 text-center text-[13px] text-slate-500">
-        Don&apos;t have an account?{" "}
+        New to SolvMed?{" "}
         <Link
           href="/register"
           className="font-semibold text-[#0F2A4A] underline underline-offset-2"

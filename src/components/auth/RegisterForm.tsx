@@ -1,4 +1,6 @@
 "use client";
+import PasswordRules from "./PasswordRules";
+import { FcGoogle } from "react-icons/fc";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -6,7 +8,6 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import RoleSelector from "./RoleSelector";
 import AuthTabs from "./AuthTabs";
-import GoogleButton from "./GoogleButton";
 import { getDashboardPath, registerUser } from "@/lib/auth";
 const labelClass =
   "mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-600";
@@ -70,7 +71,7 @@ export default function RegisterForm() {
         throw new Error("Unable to retrieve account information.");
       }
       toast.success(result.message || "Account created successfully.");
-      router.replace(getDashboardPath(result.user.role));
+      if (/doctor|clinic|operator|admin/i.test(String(result.user.role))) { router.replace(getDashboardPath(result.user.role)); } else { sessionStorage.setItem("pippa-show", "1"); router.replace("/"); }
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Registration failed."
@@ -88,7 +89,8 @@ export default function RegisterForm() {
       <p className="mt-2 text-[13px] text-slate-500">
         Join in a minute to manage your appointments.
       </p>
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+      <form data-auth="" onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <div className="auth-tabs"><Link href="/login" className="">Sign In</Link><Link href="/register" className="on">Sign Up</Link></div>
         <div>
           <span className={labelClass}>I want to</span>
           <RoleSelector value={role} onChange={setRole} />
@@ -192,9 +194,7 @@ export default function RegisterForm() {
               />
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-500">
-            Use an uppercase letter, a lowercase letter and 6+ characters.
-          </p>
+          <PasswordRules />
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-[12px] text-slate-600">
           <input
@@ -228,14 +228,11 @@ export default function RegisterForm() {
           ) : (
             "Create Account"
           )}
-        </button>
-      </form>
-      <div className="my-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
-        <span className="h-px flex-1 border-t border-dashed border-slate-200" />
-        OR
-        <span className="h-px flex-1 border-t border-dashed border-slate-200" />
-      </div>
-      <GoogleButton />
+        </button>        <div className="auth-social">
+          <p className="auth-or">OR</p>
+          <button type="button" disabled title="Coming soon"><FcGoogle size={20} /> Continue with Google</button>
+          <p className="auth-new">Already have an account? <Link href="/login">Sign in</Link></p>
+        </div></form>
       <p className="mt-3 text-center text-[13px] text-slate-500">
         Already have an account?{" "}
         <Link

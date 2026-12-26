@@ -1,8 +1,13 @@
+import PippaPopup from "@/components/PippaPopup";
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Anton, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { ThemeSync } from "@/components/user-menu/MenuExtras";
+import { Suspense } from "react";
+import SiteFooter from "@/components/home/SiteFooter";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -35,6 +40,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen font-sans antialiased">
         {children}
+        <Suspense fallback={null}><SiteFooter /></Suspense>
+        <ThemeSync />
+        <PippaPopup />
         <Toaster position="top-right" richColors />
       </body>
     </html>

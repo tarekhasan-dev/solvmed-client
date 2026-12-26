@@ -1,103 +1,75 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
-import {
-  Baby,
-  Bone,
-  Brain,
-  ChevronLeft,
-  ChevronRight,
-  HeartPulse,
-  Sparkles,
-} from "lucide-react";
-import HomeImage from "./HomeImage";
+import Link from "next/link";
+import { motion, MotionConfig } from "framer-motion";
+import { ArrowUpRight, Baby, Bone, Brain, HeartPulse, Sparkles } from "lucide-react";
 import { homeImages } from "./homeImages";
 const departments = [
-  { name: "Cardiology", icon: HeartPulse },
-  { name: "Neurology", icon: Brain },
-  { name: "Pediatrics", icon: Baby },
-  { name: "Dermatology", icon: Sparkles },
-  { name: "Orthopedics", icon: Bone },
-];
-const tones = [
-  "from-[#CFE0EA] to-[#8FB0C5]",
-  "from-[#D9E6EF] to-[#A5BFD0]",
-  "from-[#C6D9E6] to-[#7FA2BA]",
+  { name: "Cardiology", icon: HeartPulse, text: "Care for your heart and blood vessels." },
+  { name: "Neurology", icon: Brain, text: "Care for the brain, spine and nerves." },
+  { name: "Pediatrics", icon: Baby, text: "Health care for infants and children." },
+  { name: "Dermatology", icon: Sparkles, text: "Care for skin, hair and nails." },
+  { name: "Orthopedics", icon: Bone, text: "Care for bones, joints and muscles." },
 ];
 export default function DepartmentsSection() {
   const [active, setActive] = useState(0);
   const current = departments[active];
+  const Icon = current.icon;
   const images = homeImages.departments[current.name] ?? [null, null, null];
-  function cycle(direction: 1 | -1) {
-    setActive((active + direction + departments.length) % departments.length);
+  return (
+    <MotionConfig reducedMotion="user">
+      <section id="specialties" className="relative scroll-mt-24 overflow-hidden bg-[#F4F8FB] px-5 py-14 text-[#0A2D4D] sm:px-8">
+        <span aria-hidden className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap text-[9vw] font-extrabold uppercase leading-none text-[#0A2D4D]/[0.04]">{current.name}</span>
+        <span aria-hidden className="pointer-events-none absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-sky-300/25 blur-3xl" />
+        <div className="relative mx-auto max-w-5xl">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#0B6FAE]">Healthcare services</p>
+          <h2 className="mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">One place for every kind of care</h2>
+          <div className="mt-8 grid gap-5 lg:grid-cols-[190px_1fr]">
+            <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+              {departments.map(({ name }, i) => (
+                <button key={name} type="button" aria-pressed={i === active} onClick={() => { setActive(i); }} className={`relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition ${i === active ? "text-white" : "text-slate-500 hover:bg-white hover:text-[#0A2D4D]"}`}>
+                  {i === active && <motion.span layoutId="department-pill" className="absolute inset-0 rounded-xl bg-[#0A2D4D]" />}
+                  <span className="relative text-xs opacity-60">0{i + 1}</span>
+                  <span className="relative">{name}</span>
+                </button>
+              ))}
+            </div>
+            <div>
+              <Gallery key={`gallery-${current.name}`} name={current.name} images={[...images]} />
+
+              <motion.div key={current.name} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} className="mt-3 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white shadow-sm p-4 backdrop-blur sm:flex-row sm:items-center">
+                <div className="flex items-center gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#0B6FAE]"><Icon size={20} /></span>
+                  <div>
+                    <h3 className="text-base font-bold">{current.name}</h3>
+                    <p className="text-xs text-slate-500">{current.text}</p>
+                  </div>
+                </div>
+                <Link href="/doctors" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0B6FAE] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0A2D4D]">Find a Doctor <ArrowUpRight size={16} /></Link>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </MotionConfig>
+  );
+}function Gallery({ name, images }: { name: string; images: (string | null)[] }) {
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  function measure(img: HTMLImageElement | null) {
+    if (!img || !img.complete || !img.naturalHeight) return;
+    const src = img.getAttribute("src") ?? "";
+    const ratio = img.naturalWidth / img.naturalHeight;
+    setRatios((old) => (old[src] === ratio ? old : { ...old, [src]: ratio }));
   }
   return (
-    <section id="specialties" className="scroll-mt-24 bg-[#EEF3F8]">
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:py-24">
-        {/* Left */}
-        <div className="flex flex-col justify-between lg:col-span-4">
-          <div>
-            <p className="text-[13px] text-slate-600">Healthcare services</p>
-            <h2 className="mt-8 text-[clamp(28px,2.8vw,42px)] font-medium leading-tight tracking-tight text-[#0A2D4D]">
-              Medicine department doctor availability and schedule
-            </h2>
-            <p className="mt-5 max-w-[340px] text-[13px] leading-relaxed text-slate-600">
-              Advanced medical imaging services using safe, high-precision
-              technology to support accurate, timely diagnoses and improved
-              clinical decision-making and quality outcomes.
-            </p>
-            <div className="mt-6 border-t border-slate-300/70" />
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+      {images.map((src, i) =>
+        src ? (
+          <div key={src} style={{ flexGrow: ratios[src] ?? 1.5 }} className="min-w-0 overflow-hidden rounded-2xl shadow-md sm:basis-0">
+            <img ref={measure} onLoad={(e) => measure(e.currentTarget)} src={src} alt={`${name} department ${i + 1}`} className="block h-auto w-full transition duration-500 hover:scale-105" />
           </div>
-          <div className="mt-8 flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Previous department"
-              onClick={() => cycle(-1)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-400 text-[#0A2D4D] transition hover:border-[#0A2D4D]"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              aria-label="Next department"
-              onClick={() => cycle(1)}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0A2D4D] text-white transition hover:bg-[#061D33]"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </div>
-        {/* Right */}
-        <div className="lg:col-span-8">
-          <div className="mb-5 flex flex-wrap gap-2.5">
-            {departments.map((dept, index) => (
-              <button
-                key={dept.name}
-                type="button"
-                onClick={() => setActive(index)}
-                className={`rounded-md px-5 py-2.5 text-[13px] font-medium transition ${
-                  index === active
-                    ? "bg-[#0A2D4D] text-white"
-                    : "bg-white text-[#0A2D4D] hover:bg-slate-50"
-                }`}
-              >
-                {dept.name}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <HomeImage
-                key={`${current.name}-${i}`}
-                src={images[i] ?? null}
-                alt={`${current.name} department ${i + 1}`}
-                icon={current.icon}
-                tone={tones[i]}
-                className="aspect-[3/4] rounded-xl sm:aspect-[0.64/1]"
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+        ) : null,
+      )}
+    </div>
   );
 }

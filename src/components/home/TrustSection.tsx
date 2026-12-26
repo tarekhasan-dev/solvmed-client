@@ -1,96 +1,72 @@
-﻿import Link from "next/link";
-import { FlaskConical, Play, Stethoscope } from "lucide-react";
-import HomeImage from "./HomeImage";
-import { homeImages } from "./homeImages";
+"use client";
+import Link from "next/link";
+import GlassHeart from "@/components/home/GlassHeart";
+import { motion, MotionConfig } from "framer-motion";
+import { Activity, ArrowRight, CalendarCheck, Droplet, Eye, FileHeart, HeartPulse, Stethoscope, Target, Video } from "lucide-react";
+const goals = [
+  { icon: Target, title: "Our mission", text: "To help every patient reach the right doctor at the right time." },
+  { icon: Eye, title: "Our vision", text: "Connected healthcare where booking, care and records work together." },
+];
+const stats = [["25+", "Years of combined expertise"], ["135+", "Specialists verified"], ["90%", "Patient satisfaction rate"]];
+const services = [
+  { icon: Stethoscope, title: "Specialist search", text: "Find doctors by department, location and fee." },
+  { icon: CalendarCheck, title: "Slot booking", text: "Check available times and reserve the one you need." },
+  { icon: Video, title: "Online or in person", text: "Choose a video consultation or a clinic visit." },
+  { icon: FileHeart, title: "Health records", text: "Keep your visit history together in one place." },
+];
+const rise = (delay = 0) => ({
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.6, delay },
+});
 export default function TrustSection() {
   return (
-    <section id="about" className="bg-white">
-      <div className="mx-auto max-w-[1280px] px-5 py-20 sm:px-8 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-0">
-          {/* Big number */}
-          <div className="flex items-center justify-center py-6">
-            <div className="relative">
-              <span className="rounded-full bg-[#EEF3F8] px-4 py-1.5 text-[11px] font-medium text-slate-600 lg:absolute lg:-left-[110px] lg:top-[62%]">
-                medical expertise
-              </span>
-              <span className="mt-3 block text-[clamp(96px,12vw,176px)] font-medium leading-none tracking-tight text-[#0A2D4D]">
-                25+
-              </span>
-              <span className="absolute -top-2 right-0 rounded-full bg-[#EEF3F8] px-4 py-1.5 text-[11px] font-medium text-slate-600 lg:-right-[70px] lg:-top-6">
-                Years of combined
-              </span>
-            </div>
-          </div>
-          {/* Narrative */}
-          <div className="lg:border-l lg:border-slate-200 lg:pl-14">
-            <h2 className="text-[clamp(24px,2.6vw,38px)] font-medium leading-snug tracking-tight text-[#0A2D4D]">
-              Trusted medical professionals united by one purpose â€” delivering
-              compassionate, quality healthcare.
-            </h2>
-            <p className="mt-5 max-w-[560px] text-[14px] leading-relaxed text-slate-600">
-              We bring together experienced doctors, skilled nurses, and
-              dedicated healthcare staff to provide accurate diagnosis,
-              personalized treatment, and patient-centered care in a safe,
-              modern clinical environment.
-            </p>
-            <Link
-              href="/doctors"
-              className="mt-7 inline-block rounded-md bg-[#0A2D4D] px-6 py-3 text-[13px] font-semibold text-white transition hover:bg-[#061D33]"
-            >
-              Find a Doctor
-            </Link>
-          </div>
-        </div>
-        <div className="mt-14 border-t border-slate-200 pt-12 lg:mt-16">
-          <div className="grid items-center gap-6 lg:grid-cols-5">
-            {/* Video */}
-            <div className="relative lg:col-span-2">
-              <HomeImage
-                src={homeImages.video}
-                alt="Doctors reviewing a scan"
-                icon={Stethoscope}
-                tone="from-[#B9CBD8] to-[#7F9BAE]"
-                className="aspect-[2.1/1] rounded-xl"
-              />
-              <button
-                type="button"
-                aria-label="Play overview video"
-                className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#0A2D4D] shadow-lg transition hover:scale-105"
-              >
-                <Play size={18} className="ml-0.5 fill-current" />
-              </button>
-            </div>
-            {/* Lab + stats */}
-            <div className="flex flex-col gap-5 rounded-2xl bg-[#F4F7FA] p-3 sm:flex-row sm:items-center lg:col-span-3">
-              <HomeImage
-                src={homeImages.lab}
-                alt="Diagnostic laboratory"
-                icon={FlaskConical}
-                tone="from-[#BFE0EE] to-[#7FBBD6]"
-                className="h-40 w-full shrink-0 rounded-xl sm:w-[190px]"
-              />
-              <div className="grid flex-1 grid-cols-2 gap-6 px-2 sm:px-6">
-                <div>
-                  <p className="text-[clamp(28px,2.8vw,40px)] font-medium text-[#0A2D4D]">
-                    90%
-                  </p>
-                  <p className="mt-1 max-w-[110px] text-[12px] leading-snug text-slate-600">
-                    Patient satisfaction rate
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[clamp(28px,2.8vw,40px)] font-medium text-[#0A2D4D]">
-                    135+
-                  </p>
-                  <p className="mt-1 max-w-[110px] text-[12px] leading-snug text-slate-600">
-                    Specialists verified
-                  </p>
-                </div>
+    <MotionConfig reducedMotion="user">
+      <section id="about" className="overflow-hidden bg-white px-5 py-20 text-[#0A2D4D] sm:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <motion.div {...rise()}>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0B6FAE]">About SolvMed</p>
+              <h2 className="mt-3 text-3xl font-extrabold leading-tight sm:text-[40px]">Trusted medical professionals, united by one purpose</h2>
+              <p className="mt-4 leading-relaxed text-slate-600">
+                SolvMed is a healthcare booking platform that connects patients with medical specialists and clinics. Search by need, choose a time and manage your visits from one account.
+              </p>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {goals.map(({ icon: Icon, title, text }) => (
+                  <div key={title} className="rounded-3xl bg-[#EEF4F8] p-5">
+                    <Icon size={22} className="text-[#0B6FAE]" />
+                    <h3 className="mt-3 font-bold">{title}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{text}</p>
+                  </div>
+                ))}
               </div>
+              <Link href="/doctors" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#0A2D4D] px-7 py-3.5 text-sm font-bold text-white transition hover:-translate-y-1">Find a Doctor <ArrowRight size={16} /></Link>
+            </motion.div>
+            <div className="relative mx-auto h-[460px] w-full max-w-[520px]">
+              <span className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-100 blur-3xl" />
+              <GlassHeart />
             </div>
           </div>
+          <motion.div {...rise()} className="mt-12 grid divide-y divide-white/20 rounded-3xl bg-[#0A2D4D] text-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {stats.map(([value, label]) => (
+              <div key={label} className="p-6 text-center">
+                <p className="text-4xl font-extrabold">{value}</p>
+                <p className="mt-1 text-sm text-white/80">{label}</p>
+              </div>
+            ))}
+          </motion.div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map(({ icon: Icon, title, text }, i) => (
+              <motion.div key={title} {...rise(i * 0.12)} whileHover={{ y: -6 }} className="rounded-3xl border border-slate-200 p-6 hover:shadow-xl">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-[#0B6FAE]"><Icon size={22} /></span>
+                <h4 className="mt-4 font-bold">{title}</h4>
+                <p className="mt-1 text-sm leading-relaxed text-slate-500">{text}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

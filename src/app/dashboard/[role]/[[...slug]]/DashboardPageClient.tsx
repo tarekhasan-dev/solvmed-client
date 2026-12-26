@@ -1,5 +1,5 @@
-"use client";
-import { useParams } from "next/navigation";
+﻿"use client";
+
 import {
   Activity,
   CalendarDays,
@@ -46,10 +46,12 @@ const roleContent = {
     ]
   }
 };
-export default function DashboardPage() {
-  const params = useParams<{ role: string; slug?: string[] }>();
-  const role = params.role as keyof typeof roleContent;
-  const slug = params.slug ?? [];
+type DashboardPageClientProps = {
+  role: string;
+  slug: string[];
+};
+export default function DashboardPage({ role: rawRole, slug }: DashboardPageClientProps) {
+  const role = rawRole as keyof typeof roleContent;
   const content = roleContent[role];
   const sections = getRoleMenu(role);
   const currentPath = `/dashboard/${role}${
@@ -177,3 +179,5 @@ export default function DashboardPage() {
   );
 }
 export const instant = false;
+
+

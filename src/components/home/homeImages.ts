@@ -5,7 +5,7 @@ export const homeImages: {
   lab: string | null;
   departments: Record<string, (string | null)[]>;
 } = {
-  heroDoctor: "/images/home/hero-doctor.png",
+  heroDoctor: "/images/home/hero-doctor.webp",
   heroCard: "/images/home/hero-card.jpg",
   video: "/images/home/video.jpg",
   lab: "/images/home/lab.jpg",

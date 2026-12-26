@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   House,
-  Info,
+  Bot,
   Mail,
   Search,
   UserRound,
@@ -15,7 +15,7 @@ import {
 const links = [
   { label: "Home", href: "/", icon: House },
   { label: "Find Doctors", href: "/doctors", icon: UserRound },
-  { label: "About Us", href: "/about", icon: Info },
+  { label: "AI Assistant", href: "/ai-assistant", icon: Bot },
   { label: "Contact", href: "/contact", icon: Mail },
 ];
 export default function AuthNavbar() {
@@ -28,7 +28,7 @@ export default function AuthNavbar() {
       <div className="flex items-center justify-between rounded-full bg-white px-5 py-3 shadow-[0_10px_40px_rgba(15,42,74,0.08)] sm:px-7">
         <Link href="/" className="flex items-center gap-2.5">
           <Image
-            src="/images/solvmed-mark.png"
+            src="/images/solvmed-mark-purple.png"
             alt="SolvMed"
             width={40}
             height={40}

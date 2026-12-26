@@ -1,11 +1,26 @@
 ﻿const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 export type UserRole = "patient" | "doctor" | "admin";
+export type UserGender =
+  | "Male"
+  | "Female"
+  | "Other"
+  | "Prefer not to say"
+  | "";
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
   role: UserRole;
   profileImage?: string;
+  phone?: string;
+  dob?: string;
+  gender?: UserGender;
+  occupation?: string;
+  address?: string;
+  isVerified?: boolean;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 export interface AuthResponse {
   success: boolean;
@@ -24,13 +39,28 @@ interface LoginData {
   email: string;
   password: string;
 }
+export interface UpdateProfileData {
+  name: string;
+  email: string;
+  phone?: string;
+  dob?: string;
+  gender?: UserGender;
+  occupation?: string;
+  address?: string;
+  profileImage?: string;
+}
+export interface ChangePasswordData {
+  currentPassword: string;
+  newPassword: string;
+}
 async function authRequest<T>(
   endpoint: string,
+  method: "GET" | "POST" | "PUT",
   data?: object,
   token?: string
 ): Promise<T> {
   const response = await fetch(`${API_URL}/api/auth${endpoint}`, {
-    method: data ? "POST" : "GET",
+    method,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -44,19 +74,15 @@ async function authRequest<T>(
   }
   return result as T;
 }
-export async function registerUser(
-  data: RegisterData
-): Promise<AuthResponse> {
-  const result = await authRequest<AuthResponse>("/register", data);
+export async function registerUser(data: RegisterData): Promise<AuthResponse> {
+  const result = await authRequest<AuthResponse>("/register", "POST", data);
   if (result.token) {
     localStorage.setItem("solvmed_token", result.token);
   }
   return result;
 }
-export async function loginUser(
-  data: LoginData
-): Promise<AuthResponse> {
-  const result = await authRequest<AuthResponse>("/login", data);
+export async function loginUser(data: LoginData): Promise<AuthResponse> {
+  const result = await authRequest<AuthResponse>("/login", "POST", data);
   if (result.token) {
     localStorage.setItem("solvmed_token", result.token);
   }
@@ -67,7 +93,39 @@ export async function getCurrentUser(): Promise<AuthResponse> {
   if (!token) {
     throw new Error("You are not logged in.");
   }
-  return authRequest<AuthResponse>("/me", undefined, token);
+  return authRequest<AuthResponse>("/me", "GET", undefined, token);
+}
+export async function updateCurrentUser(
+  data: UpdateProfileData
+): Promise<AuthResponse> {
+  const token = localStorage.getItem("solvmed_token");
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+  return authRequest<AuthResponse>("/me", "PUT", data, token);
+}
+export async function changeCurrentPassword(
+  data: ChangePasswordData
+): Promise<AuthResponse> {
+  const token = localStorage.getItem("solvmed_token");
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+  return authRequest<AuthResponse>("/change-password", "POST", data, token);
+}
+export async function deactivateCurrentAccount(
+  currentPassword: string
+): Promise<AuthResponse> {
+  const token = localStorage.getItem("solvmed_token");
+  if (!token) {
+    throw new Error("You are not logged in.");
+  }
+  return authRequest<AuthResponse>(
+    "/deactivate",
+    "POST",
+    { currentPassword },
+    token
+  );
 }
 export function logoutUser(): void {
   localStorage.removeItem("solvmed_token");
@@ -83,3 +141,4 @@ export function getDashboardPath(role: UserRole): string {
       return "/dashboard/patient";
   }
 }
+

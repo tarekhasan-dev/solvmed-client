@@ -37,7 +37,28 @@ export default function AuthBrandPanel() {
         {c.description}
       </p>
       <div className="flex flex-1 items-center justify-center py-8">
-        <DoctorVisual variant={c.variant} />
+        {mode === "login" ? (
+          <div className="w-full space-y-2.5 text-white">
+            {[
+              ["Find a specialist", "Choose a department that matches your need."],
+              ["Book a visit", "Pick a date and time that suit you."],
+              ["Keep your records", "See your visit history in one account."],
+              ["Ask Pippa", "Get guidance on which doctor to see. Not a diagnosis."],
+            ].map(([title, text], i) => (
+              <div key={title} style={{ animation: `auth-rise 0.5s ease ${i * 0.12}s both` }} className="flex gap-3 rounded-2xl border border-white/20 bg-white/10 p-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-extrabold text-[#0A2D4D]">{i + 1}</span>
+                <span>
+                  <span className="block text-sm font-bold">{title}</span>
+                  <span className="block text-xs leading-5 text-white/80">{text}</span>
+                </span>
+              </div>
+            ))}
+            <p className="pt-1 text-xs text-white/80">Medical emergency? Call <a href="tel:999" className="font-bold underline">999</a>.</p>
+            <style>{"@keyframes auth-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }"}</style>
+          </div>
+        ) : (
+          <DoctorVisual variant={c.variant} />
+        )}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#0F2A4A]">
         {c.features.map((feature) => (
