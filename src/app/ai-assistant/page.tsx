@@ -1,56 +1,103 @@
 "use client";
-import PippaChat from "@/components/ai/PippaChat";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, MotionConfig } from "framer-motion";
-import { Baby, Bone, Brain, HeartPulse, Sparkles, Stethoscope } from "lucide-react";
+import PippaChat from "@/components/ai/PippaChat";
+import { Baby, Bone, Brain, HeartPulse, Phone, Sparkles, Stethoscope } from "lucide-react";
 import Navbar from "@/components/home/Navbar";
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "");
+type Doctor = { _id: string; name: string; fee: number; rating?: number };
 const departments = [
-  { name: "Cardiology", icon: HeartPulse, about: "Heart and blood vessel care, such as blood pressure and palpitations." },
-  { name: "Neurology", icon: Brain, about: "Brain and nerve care, such as headache, migraine, dizziness and numbness." },
-  { name: "Pediatrics", icon: Baby, about: "Health care for infants and children, including fever, cough and growth." },
-  { name: "Dermatology", icon: Sparkles, about: "Skin, hair and nail care, such as rash, acne, itching and hair fall." },
-  { name: "Orthopedics", icon: Bone, about: "Bone, joint and muscle care, such as knee pain, back pain and injuries." },
-  { name: "General Medicine", icon: Stethoscope, about: "A good first visit for fever, cough, weakness, stomach problems or unclear symptoms." },
+  { name: "Cardiology", icon: HeartPulse, about: "Heart and blood vessels: blood pressure, palpitations." },
+  { name: "Neurology", icon: Brain, about: "Brain and nerves: headache, migraine, dizziness, numbness." },
+  { name: "Pediatrics", icon: Baby, about: "Infants and children: fever, cough, growth." },
+  { name: "Dermatology", icon: Sparkles, about: "Skin, hair and nails: rash, acne, itching, hair fall." },
+  { name: "Orthopedics", icon: Bone, about: "Bones, joints and muscles: knee pain, back pain, injuries." },
+  { name: "General Medicine", icon: Stethoscope, about: "A good first visit for fever, weakness or unclear symptoms." },
+];
+const tips = [
+  { title: "How to book", items: ["Choose a department", "Pick a doctor", "Select date and time"] },
+  { title: "Visit checklist", items: ["Old prescriptions and reports", "Current medicine list", "Allergies and symptom dates"] },
+  { title: "When to call 999", items: ["Chest pain or trouble breathing", "Fainting, seizure or stroke signs", "Heavy bleeding"] },
 ];
 export default function AiAssistantPage() {
-
+  const [active, setActive] = useState("");
+  const [query, setQuery] = useState("");
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [status, setStatus] = useState("");
+  const current = departments.find((d) => d.name === active);
+  useEffect(() => {
+    if (!active) return;
+    const control = new AbortController();
+    setDoctors([]);
+    setStatus("Loading doctors...");
+    fetch(`${API}/api/doctors?${new URLSearchParams({ department: active, sort: "rating", limit: "2" })}`, { signal: control.signal })
+      .then((res) => { if (!res.ok) throw new Error(); return res.json(); })
+      .then((data) => { setDoctors(data.doctors ?? []); setStatus(data.doctors?.length ? "" : "No doctors listed yet."); })
+      .catch(() => { if (!control.signal.aborted) setStatus("Could not load doctors."); });
+    return () => control.abort();
+  }, [active]);
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="flex flex-1 flex-col bg-[#F2F2F4] text-[#15151A]">
-        <Navbar />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-36">
-          <div className="grid items-start gap-6 lg:grid-cols-[360px_1fr]">
-            <motion.aside initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} className="rounded-[32px] bg-white p-6 shadow-xl">
-              <h1 className="text-3xl font-extrabold">Find Care</h1>
-              <p className="mt-1 text-sm text-slate-500">Tap a department to learn what it treats.</p>
-              <div className="mt-5 grid grid-cols-3 gap-4">
-                {departments.map(({ name, icon: Icon, about }) => (
-                  <motion.button key={name} type="button" whileHover={{ y: -4 }} whileTap={{ scale: 0.94 }} onClick={() => window.dispatchEvent(new CustomEvent("pippa-ask", { detail: `Tell me about ${name}` }))} className="flex flex-col items-center gap-2">
-                    <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[#F2F2F4] transition hover:bg-[#15151A] hover:text-white"><Icon size={28} strokeWidth={1.5} /></span>
-                    <span className="text-center text-[11px] font-semibold leading-tight">{name}</span>
-                  </motion.button>
-                ))}
-              </div>
-              <Link href="/doctors" className="mt-6 block rounded-full bg-[#15151A] py-3.5 text-center text-sm font-bold text-white">Browse all doctors</Link>
-            </motion.aside>
-            <section className="h-[620px] overflow-hidden rounded-[32px] bg-white shadow-xl"><PippaChat /></section>
+    <div className="flex flex-1 flex-col text-[#0A2D4D]">
+      <Navbar />
+      <main className="mx-auto w-full max-w-7xl px-4 pb-6 pt-36">
+        <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr]">
+          <aside className="space-y-4 lg:max-h-[calc(100dvh-170px)] lg:min-h-[600px] lg:overflow-y-auto">
+            <div className="rounded-[28px] bg-white p-4 shadow-xl shadow-orange-900/5">
+              <h1 className="text-2xl font-extrabold">Find Care</h1>
+              <p className="text-sm text-slate-500">Type a problem, or tap a department.</p>
+              <input aria-label="Search by problem" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Try: headache, rash, knee" className="mt-3 w-full rounded-2xl bg-slate-100 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#6d28d9]" />
+              <ul className="mt-3 space-y-1.5">
+                {departments.filter(({ name, about }) => `${name} ${about}`.toLowerCase().includes(query.trim().toLowerCase())).map(({ name, icon: Icon, about }) => {
+                  const on = active === name;
+                  const tint: Record<string, string> = { Cardiology: "bg-rose-100 text-rose-600", Neurology: "bg-violet-100 text-violet-600", Pediatrics: "bg-amber-100 text-amber-700", Dermatology: "bg-pink-100 text-pink-600", Orthopedics: "bg-teal-100 text-teal-700", "General Medicine": "bg-sky-100 text-sky-700" };
+                  return (
+                    <li key={name} className={`rounded-2xl border transition ${on ? "border-[#6d28d9] bg-violet-50/60" : "border-slate-100 hover:border-violet-200"}`}>
+                      <button type="button" aria-expanded={on} onClick={() => setActive(on ? "" : name)} className="flex w-full items-center gap-3 p-2.5 text-left">
+                        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tint[name]}`}><Icon size={22} /></span>
+                        <span className="min-w-0 flex-1">
+                          <b className="block text-sm">{name}</b>
+                          <span className="block truncate text-xs text-slate-500">{about.split(": ")[1] ?? about}</span>
+                        </span>
+                        <span aria-hidden className="text-lg font-bold text-[#6d28d9]">{on ? "\u2212" : "+"}</span>
+                      </button>
+                      {on && (
+                        <div className="space-y-2 px-2.5 pb-2.5">
+                          <p className="text-xs">{about}</p>
+                          {status && <p className="text-xs text-slate-500">{status}</p>}
+                          {doctors.map((d) => (
+                            <Link key={d._id} href={`/doctors/${d._id}`} className="flex justify-between gap-3 rounded-xl bg-white px-3 py-2.5 text-xs font-bold shadow-sm">
+                              <span>{d.name}</span>
+                              <span className="text-[#6d28d9]">{d.rating ? `\u2605 ${d.rating}  ` : ""}{"\u09F3"}{d.fee}</span>
+                            </Link>
+                          ))}
+                          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("pippa-ask", { detail: `Tell me about ${name}` }))} className="w-full rounded-full bg-[#0A2D4D] py-2.5 text-xs font-bold text-white">Ask Pippa about {name}</button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {!departments.some(({ name, about }) => `${name} ${about}`.toLowerCase().includes(query.trim().toLowerCase())) && (
+                <p className="mt-2 text-xs text-slate-500">No match. Describe it to Pippa in the chat.</p>
+              )}
+              <Link href={active ? `/doctors?department=${encodeURIComponent(active)}` : "/doctors"} className="mt-3 block rounded-full bg-gradient-to-r from-[#6d28d9] to-[#2563eb] py-3 text-center text-sm font-bold text-white">{active ? `All ${active} doctors` : "Browse all doctors"}</Link>
+            </div><div className="divide-y divide-slate-100 rounded-[28px] bg-white px-5 shadow-sm">
+              {tips.map(({ title, items }) => (
+                <details key={title} className="py-4">
+                  <summary className="cursor-pointer text-sm font-bold">{title}</summary>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+                    {items.map((item) => <li key={item}>{item}</li>)}
+                  </ul>
+                </details>
+              ))}
+            </div>
+            <a href="tel:999" className="flex items-center justify-center gap-2 rounded-full bg-red-50 py-3 text-sm font-bold text-red-700"><Phone size={16} /> Emergency? Call 999</a>
+          </aside>
+          <div className="h-[calc(100dvh-110px)] min-h-[520px] overflow-hidden rounded-[28px] bg-white shadow-xl shadow-orange-900/10 lg:h-[calc(100dvh-170px)] lg:min-h-[600px]">
+            <PippaChat />
           </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {[
-              { title: "How to book", items: ["Choose a department", "Pick a doctor", "Select date and time"] },
-              { title: "Visit checklist", items: ["Old prescriptions and reports", "Current medicine list", "Allergies and symptom dates"] },
-              { title: "Call 999 for", items: ["Chest pain or trouble breathing", "Fainting, seizure or stroke signs", "Heavy bleeding"] },
-            ].map(({ title, items }) => (
-              <div key={title} className="rounded-3xl bg-white p-5 shadow-sm">
-                <h3 className="font-bold">{title}</h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                  {items.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </main>
-      </div>
-    </MotionConfig>
+        </div>
+      </main>
+    </div>
   );
 }

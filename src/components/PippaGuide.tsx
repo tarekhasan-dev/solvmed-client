@@ -1,7 +1,8 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { Bot, Send, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "");
 const problems = [
   { label: "Heart or blood pressure", department: "Cardiology" },
@@ -12,8 +13,19 @@ const problems = [
   { label: "Fever or not sure", department: "General Medicine" },
 ];
 const start = "What do you need help with?";
-export default function PippaGuide({ onPick }: { onPick: (department: string) => void }) {
+export default function PippaGuide() {
+  const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [line, setLine] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setLine((n) => n + 1), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  function onPick(department: string) {
+    if (pathname === "/doctors") window.dispatchEvent(new CustomEvent("pippa-pick", { detail: department }));
+    else if (department) router.push(`/doctors?department=${encodeURIComponent(department)}`);
+  }
   const [picked, setPicked] = useState("");
   const [reply, setReply] = useState(start);
   const [input, setInput] = useState("");
@@ -51,6 +63,7 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
       setBusy(false);
     }
   }
+  if (/^\/(dashboard|profile|my-profile)(\/|$)/.test(pathname)) return null;
   return (
     <MotionConfig reducedMotion="user">
       <div className="fixed bottom-3 right-3 z-[80] sm:bottom-5 sm:right-5 flex flex-col items-end gap-3">
@@ -99,10 +112,55 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
             </div>
           </motion.div>
         )}
-        <motion.button type="button" aria-expanded={open} aria-label="Open Pippa guide" onClick={() => setOpen(!open)} animate={{ backgroundPosition: ["0% 50%", "100% 50%"] }} transition={{ duration: 4, repeat: Infinity, ease: "linear" }} whileHover={{ scale: 1.08 }} className="flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#06B6D4,#8B5CF6,#EC4899,#F97316,#06B6D4)] bg-[length:300%_100%] p-1 pr-4 text-white shadow-xl ring-2 ring-white">
-          <img src="/images/robot.png" alt="" className="h-10 w-10 rounded-full bg-white object-contain p-1" />
-          <span className="text-xs font-extrabold">Need help?</span>
-        </motion.button>
+        <>
+          <style>{`
+            @keyframes pippa-roam {
+              0%, 100% { transform: translate(0, 0); }
+              20% { transform: translate(-12px, calc((230px - 100dvh) * .35)); }
+              40% { transform: translate(0, calc((230px - 100dvh) * .15)); }
+              60% { transform: translate(-16px, calc((230px - 100dvh) * .75)); }
+              80% { transform: translate(0, calc((230px - 100dvh) * .5)); }
+            }
+            @keyframes cat-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+            @keyframes cat-cuddle { 0%, 100% { transform: rotate(-7deg) scale(1.04); } 50% { transform: rotate(7deg) scale(1.08); } }
+            @keyframes cat-tail { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+            @keyframes cat-heart { 0% { opacity: 0; transform: translateY(8px) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-38px) scale(1.1); } }
+            .pippa-roam { animation: pippa-roam 40s ease-in-out infinite; }
+            .pippa-roam:hover, .pippa-roam:focus-visible { animation-play-state: paused; }
+            .cat-body { animation: cat-bob 3s ease-in-out infinite; }
+            .pippa-roam:hover .cat-body { animation: cat-cuddle 1.8s ease-in-out infinite; }
+            .cat-tail { transform-origin: 66px 62px; animation: cat-tail 2.4s ease-in-out infinite; }
+            .cat-hearts { opacity: 0; transition: opacity .4s; }
+            .pippa-roam:hover .cat-hearts { opacity: 1; }
+            .cat-heart { opacity: 0; animation: cat-heart 2.1s ease-out infinite; }
+            @media (prefers-reduced-motion: reduce) { .pippa-roam, .cat-body, .cat-tail, .cat-heart { animation: none !important; } }
+          `}</style>
+          <button type="button" aria-expanded={open} aria-label="Open Pippa guide" onClick={() => setOpen(!open)} className={`flex flex-col items-end ${open ? "" : "pippa-roam"}`}>
+            {!open && (
+              <span className="relative mb-2 block w-40 rounded-2xl bg-white px-3 py-2.5 text-center shadow-[0_10px_30px_rgba(109,40,217,0.18)] ring-1 ring-violet-100">
+                <span className="block text-[10px] font-extrabold text-violet-500">Pippa</span>
+                <span className="block text-xs font-bold leading-snug text-[#0A2D4D]">{["Meow! Need help?", "Purr... drink some water", "Looking for a doctor?", "Pet me, then book a visit"][line % 4]}</span>
+                <span className="absolute -bottom-1 right-9 h-3 w-3 rotate-45 bg-white" />
+              </span>
+            )}
+            <span className="relative block h-24 w-24">
+              <span aria-hidden className="cat-hearts pointer-events-none absolute inset-0 z-10">
+                {["left-0 top-6", "left-9 top-0", "right-0 top-5"].map((spot, i) => (
+                  <span key={spot} className={`cat-heart absolute text-base text-pink-500 ${spot}`} style={{ animationDelay: `${i * 0.7}s` }}>{"\u2665"}</span>
+                ))}
+              </span>
+              <span className="cat-body relative block h-full w-full">
+                <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible">
+                  <path className="cat-tail" d="M66 62C86 74 99 60 91 45" fill="none" stroke="#c4b5fd" strokeWidth="7" strokeLinecap="round" />
+                  <path d="M23 36Q19 17 22 11Q30 13 42 22Z" fill="#ffffff" stroke="#c4b5fd" strokeWidth="2.5" strokeLinejoin="round" />
+                  <path d="M73 36Q77 17 74 11Q66 13 54 22Z" fill="#ffffff" stroke="#c4b5fd" strokeWidth="2.5" strokeLinejoin="round" />
+                  <path d="M25 28L24 16L34 21Z M71 28L72 16L62 21Z" fill="#f9a8d4" />
+                </svg>
+                <img src="/images/robot.png" alt="" className="relative h-full w-full object-contain drop-shadow-lg" />
+              </span>
+            </span>
+          </button>
+        </>
       </div>
     </MotionConfig>
   );

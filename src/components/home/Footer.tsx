@@ -4,7 +4,7 @@ import { motion, MotionConfig } from "framer-motion";
 import { Activity, ArrowRight, Bot, CalendarCheck, CircleHelp, LogIn, MessageSquare, Phone, Route, Stethoscope, UserPlus } from "lucide-react";
 const columns = [
   { title: "Help and services", links: [["How it works", "/#how-it-works", Route], ["FAQs", "/#faqs", CircleHelp], ["Contact", "/contact", MessageSquare]] },
-  { title: "To explore", links: [["Find Doctors", "/doctors", Stethoscope], ["Specialties", "/#specialties", Activity], ["AI Assistant", "/ai-assistant", Bot]] },
+  { title: "To explore", links: [["Find Doctors", "/doctors", Stethoscope], ["Specialties", "/specialties", Activity], ["AI Assistant", "/ai-assistant", Bot]] },
   { title: "Your account", links: [["Login", "/login", LogIn], ["Register", "/register", UserPlus], ["Book Appointment", "/doctors", CalendarCheck]] },
 ] as const;
 const socials = [

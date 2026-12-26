@@ -19,10 +19,10 @@ const links = [
   { label: "Home", id: "home", icon: House },
   { label: "Find Specialists", id: "doctors", icon: UserSearch },
   { label: "Specialties", id: "specialties", icon: Stethoscope },
-  { label: "Clinics", id: null, icon: Hospital },
-  { label: "Services", id: null, icon: HeartPulse },
+  { label: "Clinics", id: "clinics", icon: Hospital },
+  { label: "Services", id: "services", icon: HeartPulse },
   { label: "AI Assistant", id: "ai-assistant", icon: Bot },
-  { label: "Contact", id: null, icon: Phone },
+  { label: "Contact", id: "contact", icon: Phone },
 ];
 export default function Navbar() {
   const pathname = usePathname();
@@ -60,11 +60,11 @@ export default function Navbar() {
     function onScroll() {
       setScrolled(window.scrollY > 24);
       let next = "home";
-      for (const id of ["specialties", "ai-assistant"]) {
+      for (const id of ["ai-assistant"]) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 200) next = id;
       }
-      setCurrent(next);
+      setCurrent("home");
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -96,35 +96,37 @@ export default function Navbar() {
     router.replace("/login");
   }
   const initials = prettyName(user?.name ?? "").split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "U";
-  const selected = pathname === "/" ? current : pathname.startsWith("/doctors") ? "doctors" : pathname.startsWith("/ai-assistant") ? "ai-assistant" : null;
+  const selected = pathname === "/" ? current : pathname.startsWith("/specialties") ? "specialties" : pathname.startsWith("/doctors") ? "doctors" : pathname.startsWith("/ai-assistant") ? "ai-assistant" : pathname.startsWith("/contact") ? "contact" : pathname.startsWith("/clinics") ? "clinics" : pathname.startsWith("/services") ? "services" : null;
   return (
     <>
-      <header className={`${pathname === "/doctors" ? "absolute" : "fixed"} inset-x-0 top-12 z-50 px-3 sm:px-6`}>
+      {pathname !== "/" && <style data-page-bg="">{`main { background: linear-gradient(180deg, #EEEBFF 0px, #E8EFFF 320px, #F8FAFF 900px) !important; } main > section, main > div > section, main > div:not([class*="rounded"]) { background-color: transparent !important; } main > section:not([class*="text-white"]), main > div > section:not([class*="text-white"]) { background-image: none !important; }`}</style>}
+      {pathname.startsWith("/ai-assistant") && <style data-ai-style="">{`body { background: linear-gradient(180deg, #EEEBFF 0px, #E8EFFF 320px, #F8FAFF 900px) no-repeat #F8FAFF !important; } body *:has(main), main { background: transparent !important; } main a[href="/doctors"], main form button, main input ~ button { background: linear-gradient(90deg, #6d28d9, #2563eb) !important; color: #fff !important; } main button > span:has(> svg) { background: #F2ECFF !important; color: #6d28d9 !important; }`}</style>}
+      <header className={`${pathname === "/" ? "fixed" : "absolute"} inset-x-0 top-7 z-50 lg:top-8 px-3 sm:px-6`}>
         <motion.div
           initial={false}
           animate={{ maxWidth: scrolled ? 1160 : 1400 }}
           transition={{ type: "spring", stiffness: 200, damping: 28 }}
-          className={`relative mx-auto flex items-center justify-between gap-3 rounded-full border border-white/70 px-3 backdrop-blur-xl transition-all duration-300 sm:px-4 ${scrolled ? "h-[62px] bg-white/90 shadow-[0_14px_40px_rgba(10,45,77,0.18)]" : "h-[74px] bg-white shadow-[0_8px_30px_rgba(10,45,77,0.08)]"}`}
+          className={`relative mx-auto flex items-center justify-between gap-3 rounded-full border border-violet-100 px-3 backdrop-blur-2xl transition-all duration-300 sm:px-4 ${scrolled ? "h-[74px] bg-white/95 shadow-[0_14px_40px_rgba(109,40,217,0.2)]" : "h-[82px] bg-white/95 shadow-[0_10px_35px_rgba(109,40,217,0.12)]"}`}
         >
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <Image src="/images/solvmed-mark-purple.png" alt="SolvMed" width={32} height={32} priority />
-            <span className="text-[20px] font-bold tracking-tight text-[#0A2D4D]">SolvMed</span>
+            <span className="bg-gradient-to-r from-[#0A2D4D] to-[#6d28d9] bg-clip-text text-[21px] font-extrabold tracking-tight text-transparent">SolvMed</span>
           </Link>
-          <nav className="hidden h-full items-center gap-1 xl:flex">
+          <nav className="hidden h-full items-center md:flex lg:gap-1">
             {links.map(({ label, id, icon: Icon }) => {
               const on = id !== null && selected === id;
               const body = (
                 <>
-                  <span className={`relative flex h-9 w-9 items-center justify-center transition-transform duration-300 ${on ? "-translate-y-6" : "group-hover:-translate-y-0.5"}`}>
+                  <span className={`relative flex h-9 w-9 items-center justify-center transition-transform duration-300 ${on ? "-translate-y-5" : "group-hover:-translate-y-0.5"}`}>
                     {on && <motion.span layoutId="nav-circle" transition={{ type: "spring", stiffness: 350, damping: 30 }} className="absolute -inset-2 rounded-full border-4 border-white bg-gradient-to-br from-[#0B6FAE] to-[#0A2D4D] shadow-lg shadow-sky-900/30" />}
                     <Icon size={20} className={`relative ${on ? "text-white" : ""}`} />
                   </span>
-                  <span className={`whitespace-nowrap text-[12px] leading-none ${on ? "font-bold text-[#0B6FAE]" : "font-semibold"}`}>{label}</span>
+                  <span className={`hidden lg:block whitespace-nowrap text-[12px] leading-none ${on ? "font-bold text-[#0B6FAE]" : "font-semibold"}`}>{label}</span>
                 </>
               );
-              const base = "group relative flex min-w-[68px] flex-col items-center gap-1 px-1.5";
+              const base = "group relative flex flex-col items-center justify-center gap-1 px-1 lg:min-w-[64px] lg:px-1.5";
               return id ? (
-                <Link key={label} href={id === "doctors" || id === "ai-assistant" ? `/${id}` : `/#${id}`} className={`${base} text-[#123B5D]`}>{body}</Link>
+                <Link key={label} aria-label={label} title={label} href={id === "home" ? "/#home" : `/${id}`} className={`${base} text-[#123B5D]`}>{body}</Link>
               ) : (
                 <span key={label} title="Coming soon" className={`${base} cursor-not-allowed text-slate-400`}>{body}</span>
               );
@@ -147,7 +149,7 @@ export default function Navbar() {
                     )}
                     <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
                   </span>
-                  <span className="block min-w-0 max-w-[155px] text-left">
+                  <span className="hidden min-w-0 max-w-[155px] text-left 2xl:block">
                     <span className="block truncate text-[13px] font-bold leading-tight text-[#0A2D4D]">
                       {prettyName(user.name)}
                     </span>
@@ -167,7 +169,7 @@ export default function Navbar() {
                 <Link href="/register" className="flex items-center gap-1.5 rounded-full bg-[#0A2D4D] px-4 py-2.5 text-[12px] font-semibold text-white">Get Started <ArrowUpRight size={14} /></Link>
               </div>
             )}
-            <button type="button" aria-label="Open menu" onClick={() => setDrawer(true)} className="rounded-full bg-slate-100 p-2.5 text-[#0A2D4D] xl:hidden">
+            <button type="button" aria-label="Open menu" onClick={() => setDrawer(true)} className="rounded-full bg-slate-100 p-2.5 text-[#0A2D4D] md:hidden">
               <Menu size={20} />
             </button>
           </div>
@@ -204,7 +206,7 @@ export default function Navbar() {
               <div onClick={(e) => (e.target as HTMLElement).closest("a") && setDrawer(false)}>
                 {links.map(({ label, id, icon: Icon }) =>
                   id ? (
-                    <Link key={label} href={id === "doctors" || id === "ai-assistant" ? `/${id}` : `/#${id}`} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-sky-50"><Icon size={18} />{label}</Link>
+                    <Link key={label} href={id === "home" ? "/#home" : `/${id}`} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-sky-50"><Icon size={18} />{label}</Link>
                   ) : (
                     <span key={label} className="flex items-center gap-3 px-3 py-3 text-sm font-semibold text-slate-400"><Icon size={18} />{label}</span>
                   )
@@ -216,6 +218,9 @@ export default function Navbar() {
                   <button type="button" onClick={logout} className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-50 py-3 text-sm font-bold text-red-600"><LogOut size={17} /> Logout</button>
                 ) : (
                   <Link href="/login" onClick={() => setDrawer(false)} className="block rounded-xl bg-[#0A2D4D] py-3 text-center text-sm font-bold text-white">Login</Link>
+                )}
+                {!user && (
+                  <Link href="/register" onClick={() => setDrawer(false)} className="mt-2 block rounded-xl border border-[#0A2D4D] py-3 text-center text-sm font-bold">Register</Link>
                 )}
               </div>
             </motion.aside>

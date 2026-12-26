@@ -2,9 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
-import { ArrowUpRight, Baby, Bone, Brain, HeartPulse, MapPin, Search, Sparkles, Star, Stethoscope } from "lucide-react";
+import { BadgeCheck, Briefcase, CalendarDays, Baby, Bone, Brain, HeartPulse, MapPin, Search, Sparkles, Star, Stethoscope } from "lucide-react";
 import Navbar from "@/components/home/Navbar";
-import PippaGuide from "./PippaGuide";
 const photos: Record<string, string> = { "nusrat-karim": "/images/doctors/nusrat-karim.jpg", "mahbub-alam": "/images/doctors/mahbub-alam.jpg", "arif-mahmud": "/images/doctors/arif-mahmud.jpg", "kazi-rafiq": "/images/doctors/kazi-rafiq.jpg", "doctor-3": "/images/doctors/doctor-3.jpg", "doctor-2": "/images/doctors/doctor-2.jpg", "farzana-haque": "/images/doctors/farzana-haque.jpg", "sadia-rahman": "/images/doctors/sadia-rahman.jpg", "shafiq-chowdhury": "/images/doctors/shafiq-chowdhury.jpg", "sharmin-akter": "/images/doctors/sharmin-akter.jpg", "doctor-1": "/images/doctors/doctor-1.jpg", "doctor-4": "/images/doctors/doctor-4.jpg", "tanvir-ahmed": "/images/doctors/tanvir-ahmed.jpg", "rumana-islam": "/images/doctors/rumana-islam.jpg", "imran-hossain": "/images/doctors/imran-hossain.jpg", "lamia-sultana": "/images/doctors/lamia-sultana.jpg" };
 const API = `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "")}/api/doctors`;
 const departments = [
@@ -30,6 +29,11 @@ export default function DoctorsPage() {
     setFilters((f) => ({ ...f, [key]: value }));
     setPage(1);
   };
+  useEffect(() => {
+    const pick = (e: Event) => set("department", (e as CustomEvent<string>).detail);
+    window.addEventListener("pippa-pick", pick);
+    return () => { window.removeEventListener("pippa-pick", pick); };
+  }, []);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setFilters((f) => ({ ...f, search: q.get("search") ?? "", department: q.get("department") ?? "" }));
@@ -109,22 +113,32 @@ export default function DoctorsPage() {
                 {loading
                   ? [1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="h-96 animate-pulse rounded-[28px] bg-slate-200" />)
                   : doctors.map((d, i) => (
-                    <motion.article key={d._id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} whileHover={{ y: -8 }} className="group flex flex-col overflow-hidden rounded-[28px] bg-white shadow-md transition-colors duration-300 hover:bg-[#15151A] hover:text-white hover:shadow-2xl">
-                      <div className="relative flex h-56 items-end justify-center overflow-hidden bg-gradient-to-b from-[#E9ECF2] to-[#D9DEE8] text-slate-500">                        <Stethoscope size={64} strokeWidth={1.2} className="mb-16" />
-                        <img src={d.photo || photos[d.name.toLowerCase().replace(/^dr[.\s_-]*/, "").trim().replace(/[^a-z0-9]+/g, "-")]} alt={d.name} onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 h-full w-full object-cover object-top [&:not([src])]:hidden" /><span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#15151A]"><Star size={12} className="fill-amber-400 text-amber-400" /> {d.rating ? d.rating.toFixed(1) : "New"}</span>
-                        <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#15151A]">&#2547;{d.fee}</span>
+                    <motion.article key={d._id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} whileHover={{ y: -6 }} className="group flex flex-col rounded-[36px] bg-white p-2 shadow-[0_12px_40px_rgba(15,42,74,0.14)] ring-1 ring-slate-100">
+                      <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[28px] bg-[#E9ECF2] text-slate-400">
+                        <Stethoscope size={60} strokeWidth={1.2} />
+                        <img src={photos[d.name.toLowerCase().replace(/^dr[.\s_-]*/, "").trim().replace(/[^a-z0-9]+/g, "-")] || d.photo} alt={d.name} onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 [&:not([src])]:hidden" />
                       </div>
-                      <div className="flex flex-1 flex-col p-5">
-                        <h3 className="truncate text-lg font-bold">{d.name}</h3>
-                        <p className="text-sm text-slate-500 group-hover:text-white/70">{d.department}{d.experience ? <> &middot; {d.experience} years</> : null}</p>
-                        <p className="mt-2 flex items-center gap-2 text-xs text-slate-500 group-hover:text-white/70"><MapPin size={14} className="shrink-0" /> {d.location || "Location not listed"}</p>                        {d.chamber && (
-                          <div className="mt-3 rounded-2xl bg-sky-50 p-3 text-xs text-[#15151A]">
-                            <p className="font-extrabold">{d.chamber.name}</p>
-                            <p className="mt-1">{d.chamber.days.map((n) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][n]).join(", ")}</p>
+                      <div className="flex flex-1 flex-col px-3 pb-2 pt-3 text-[#0B1B33]">
+                        <p className="flex items-center gap-4 text-xs font-semibold text-slate-600">
+                          <span className="flex items-center gap-1"><Star size={13} className="fill-amber-400 text-amber-400" /> {d.rating ? d.rating.toFixed(1) : "New"}</span>
+                          {d.experience ? <span className="flex items-center gap-1"><Briefcase size={13} /> {d.experience}+ years</span> : null}
+                          <span>&#2547;{d.fee}</span>
+                        </p>
+                        <h3 className="mt-2 flex items-center gap-2 text-xl font-extrabold">
+                          <span className="truncate">{d.name}</span>
+                          <BadgeCheck size={20} className="shrink-0 fill-[#2563eb] text-white" />
+                        </h3>
+                        <p className="mt-1 text-sm text-slate-700">{d.department} specialist{d.location ? ` in ${d.location}` : ""}.</p>
+                        {d.chamber && (
+                          <div className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
+                            <p className="font-extrabold text-[#0B1B33]">{d.chamber.name}</p>
+                            <p>{d.chamber.days.map((n) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][n]).join(", ")}</p>
                             <p>{d.chamber.time}</p>
                           </div>
                         )}
-                        <Link href={`/doctors/${d._id}`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#15151A] py-3 text-sm font-bold text-white transition group-hover:bg-white group-hover:text-[#15151A]">Book Now <ArrowUpRight size={15} /></Link>
+                        <div className="mt-auto pt-4">
+                          <Link href={`/doctors/${d._id}`} className="mx-auto flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-bold shadow-sm transition hover:bg-[#0B1B33] hover:text-white"><CalendarDays size={16} /> Book an Appointment</Link>
+                        </div>
                       </div>
                     </motion.article>
                   ))}
@@ -139,7 +153,6 @@ export default function DoctorsPage() {
               )}
             </section>
           </div>
-          <PippaGuide onPick={(department) => set("department", department)} />
           {toast && <div role="alert" className="fixed bottom-6 right-6 z-[90] rounded-2xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-xl">{toast}</div>}
         </main>
       </div>

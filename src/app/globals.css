@@ -398,3 +398,20 @@ html.theme-dark:not(#_) header button[aria-pressed="true"] { background: #2563EB
 html.theme-dark:not(#_) header button[aria-pressed="true"] svg { color: #FFFFFF !important; }
 html.theme-dark:not(#_) header button[aria-pressed="false"] { color: #9DAAC0 !important; }
 /* end-dark-toggle */
+/* hero choice */
+section#home { background: linear-gradient(180deg, #fff6ee 0%, #ffeee0 55%, #ffffff 100%) !important; }
+section#home > .grid,
+section#home > .grid h1,
+section#home > .grid h2,
+section#home > .grid p,
+section#home > .grid [class*="text-white"] { color: #0A2D4D !important; }
+section#home > .grid a[href="/doctors"],
+section#home > .grid a[href="/specialties"] { color: #fff !important; }
+section#home > .grid a[href="/doctors"] { background: linear-gradient(90deg, #6d28d9, #2563eb) !important; }
+section#home > .grid a[href="/specialties"] { background: #0A2D4D !important; }
+section#home > .grid [class*="border-white"] { border-color: #cbd5e1 !important; }
+section#home > .grid .stats-ticker { background: #fff !important; }
+
+section#home::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(to bottom, rgba(255,255,255,0), #ffffff); pointer-events: none; z-index: 5; }
+
+section#home > .grid > img { z-index: 6; }

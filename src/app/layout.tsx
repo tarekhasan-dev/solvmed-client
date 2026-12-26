@@ -1,3 +1,4 @@
+import PippaGuide from "@/components/PippaGuide";
 import PippaPopup from "@/components/PippaPopup";
 
 import type { Metadata } from "next";
@@ -43,6 +44,9 @@ export default function RootLayout({
         <Suspense fallback={null}><SiteFooter /></Suspense>
         <ThemeSync />
         <PippaPopup />
+        <Suspense fallback={null}>
+          <PippaGuide />
+        </Suspense>
         <Toaster position="top-right" richColors />
       </body>
     </html>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   Activity,
@@ -14,6 +14,8 @@ import {
   getRoleMenu,
   getRoleLabel
 } from "@/components/user-menu/menuConfig";
+import PatientOverview from "@/components/dashboard/PatientOverview";
+import AppointmentsPanel from "@/components/AppointmentsPanel";
 const roleContent = {
   doctor: {
     heading: "Doctor Dashboard",
@@ -66,6 +68,12 @@ export default function DashboardPage({ role: rawRole, slug }: DashboardPageClie
         Dashboard page not found.
       </div>
     );
+  }
+  if (role !== "admin" && /^(my-)?appointments$/.test(slug[0] ?? "")) {
+    return <AppointmentsPanel />;
+  }
+  if (role === "patient" && slug.length === 0) {
+    return <PatientOverview />;
   }
   if (slug.length > 0) {
     return (

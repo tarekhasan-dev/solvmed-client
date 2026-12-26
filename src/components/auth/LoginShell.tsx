@@ -44,7 +44,7 @@ export default function LoginShell({ children }: { children: ReactNode }) {
               <img src="/images/solvmed-mark-purple.png" alt="" className="h-10 w-10" /> SolvMed
             </Link>
             <nav className="flex items-center gap-9 font-semibold">
-              <Link href="/#specialties" className="hidden sm:block">Specialties</Link>
+              <Link href="/specialties" className="hidden sm:block">Specialties</Link>
               <Link href="/#ai-assistant" className="hidden sm:block">AI Assistant</Link>
               <Link href="/#faqs" className="hidden sm:block">FAQs</Link>
               <Link href="/register">Sign Up</Link>

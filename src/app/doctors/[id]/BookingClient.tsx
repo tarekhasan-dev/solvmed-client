@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import Navbar from "@/components/home/Navbar";
+
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "");
 const slots = ["10:00 AM", "11:00 AM", "12:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "07:00 PM", "08:00 PM"];
 const day = (offset: number) => new Date(Date.now() + 6 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
@@ -64,21 +64,21 @@ export default function BookingClient() {
   const slug = doctor?.name.toLowerCase().replace(/^dr[.\s_-]*/, "").trim().replace(/[^a-z0-9]+/g, "-");
   return (
     <div className="flex flex-1 flex-col bg-[#F2F2F4]">
-      <Navbar />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-20 pt-36 text-[#15151A]">
+
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-20 pt-8 text-[#15151A]">
         <Link href="/doctors" className="text-sm font-bold">&larr; All doctors</Link>
         {error && <p className="mt-4 rounded-3xl bg-white p-8 text-center">{error}</p>}
         {!error && !doctor && <p className="mt-4 rounded-3xl bg-white p-8 text-center">Loading...</p>}
         {doctor && (
-          <div className="mt-4 grid items-start gap-5 md:grid-cols-2">
-            <section className="rounded-3xl bg-white p-6 shadow-md">
-              <img src={doctor.photo || `/images/doctors/${slug}.jpg`} alt={doctor.name} onError={(e) => { e.currentTarget.style.display = "none"; }} className="mb-4 h-64 w-full rounded-2xl object-cover object-top" />
-              <h1 className="text-2xl font-extrabold">{doctor.name}</h1>
+          <div className="mt-4 grid items-start gap-5 md:grid-cols-[320px_1fr]">
+            <section className="rounded-3xl bg-white p-4 shadow-md">
+              <img src={doctor.photo || `/images/doctors/${slug}.jpg`} alt={doctor.name} onError={(e) => { e.currentTarget.style.display = "none"; }} className="mb-3 h-36 w-36 rounded-2xl object-cover object-top" />
+              <h1 className="text-xl font-extrabold">{doctor.name}</h1>
               <p className="text-sm text-slate-500">{doctor.department}{doctor.specialization ? ` - ${doctor.specialization}` : ""}</p>
               <p className="mt-2 text-sm">{doctor.qualification?.join(", ")}</p>
               <p className="text-sm">{doctor.experience ?? 0} years experience</p>
               <p className="text-sm">{doctor.location}</p>
-              <p className="mt-2 text-lg font-bold">Fee: &#2547;{doctor.fee}</p>              <div className="mt-3 rounded-2xl bg-sky-50 p-4">
+              <p className="mt-1 text-base font-bold">Fee: &#2547;{doctor.fee}</p>              <div className="mt-2 rounded-2xl bg-sky-50 p-3">
                 <p className="text-sm font-extrabold">{doctor.chamber?.name}</p>
                 <p className="text-sm">{doctor.location}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -88,10 +88,11 @@ export default function BookingClient() {
               </div>
               {doctor.bio && <p className="mt-2 text-sm text-slate-600">{doctor.bio}</p>}
             </section>
+            <div className="space-y-4">
             {done ? (
               <section role="status" className="rounded-3xl bg-white p-6 shadow-md">
                 <h2 className="text-xl font-extrabold">Appointment requested</h2>
-                <p className="mt-2 text-sm">{doctor.name}, {date} at {timeSlot}. Status: Pending.</p>
+                <p className="mt-2 text-sm">{doctor.name}, {date} at {timeSlot}. Status: Pending.</p><Link href="/appointments" className="mt-3 inline-block text-sm font-bold underline">My appointments</Link>
               </section>
             ) : (
               <form onSubmit={book} className="space-y-4 rounded-3xl bg-white p-6 shadow-md">
@@ -120,6 +121,20 @@ export default function BookingClient() {
                 <button type="submit" disabled={busy} className="w-full rounded-full bg-[#15151A] py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Booking..." : "Confirm Booking"}</button>
               </form>
             )}
+              <section className="rounded-3xl bg-white p-6 shadow-md">
+                <h2 className="text-lg font-extrabold">Before your visit</h2>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+                  <li>Arrive 15 minutes before your time.</li>
+                  <li>Bring previous prescriptions and test reports.</li>
+                  <li>Make a list of the medicines you take now.</li>
+                  <li>Write down your symptoms and questions.</li>
+                </ul>
+              </section>
+              <section className="rounded-3xl bg-rose-50 p-5 text-sm text-rose-700">
+                <p className="font-extrabold">Emergency?</p>
+                <p>For chest pain or trouble breathing, do not wait for an appointment. <a href="tel:999" className="font-bold underline">Call 999</a>.</p>
+              </section>
+            </div>
           </div>
         )}
       </main>

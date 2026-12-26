@@ -27,7 +27,7 @@ export default function HeroSection() {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/doctors" className="flex items-center gap-2 rounded-full bg-[#0A2D4D] px-6 py-3 text-sm font-bold shadow-lg transition hover:-translate-y-0.5">Find a Doctor <ArrowRight size={16} /></Link>
-            <Link href="/#specialties" className="rounded-full border border-white/40 bg-white/15 px-6 py-3 text-sm font-bold backdrop-blur transition hover:bg-white/25">Explore Specialties</Link>
+            <Link href="/specialties" className="rounded-full border border-white/40 bg-white/15 px-6 py-3 text-sm font-bold backdrop-blur transition hover:bg-white/25">Explore Specialties</Link>
           </div>
           <div className="mt-5 flex flex-wrap gap-4 text-[12px] text-white/85">
             {["BMDC Verified Doctors", "24/7 AI Triage", "Instant Slots"].map((t) => (
