@@ -1,0 +1,114 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import Navbar from "@/components/home/Navbar";
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "");
+const slots = ["10:00 AM", "11:00 AM", "12:00 PM", "03:00 PM", "04:00 PM", "05:00 PM", "07:00 PM", "08:00 PM"];
+const day = (offset: number) => new Date(Date.now() + 6 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
+const field = "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#15151A]";
+type Doctor = { name: string; photo?: string; department: string; specialization?: string; qualification?: string[]; experience?: number; location?: string; bio?: string; fee: number };
+export default function BookingClient() {
+  const { id } = useParams<{ id: string }>();
+  const [doctor, setDoctor] = useState<Doctor | null>(null);
+  const [error, setError] = useState("");
+  const [range, setRange] = useState({ min: "", max: "" });
+  const [date, setDate] = useState("");
+  const [timeSlot, setTimeSlot] = useState("");
+  const [symptoms, setSymptoms] = useState("");
+  const [message, setMessage] = useState("");
+  const [needLogin, setNeedLogin] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    setRange({ min: day(1), max: day(60) });
+    fetch(`${API}/api/doctors/${id}`)
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+        setDoctor(data.doctor);
+      })
+      .catch(() => setError("Could not load this doctor."));
+  }, [id]);
+  async function book(event: FormEvent) {
+    event.preventDefault();
+    setMessage("");
+    const token = localStorage.getItem("solvmed_token");
+    if (!token) {
+      setNeedLogin(true);
+      return;
+    }
+    if (!date || !timeSlot) {
+      setMessage("Please choose a date and time.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(`${API}/api/appointments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ doctorId: id, date, timeSlot, symptoms }),
+      });
+      const data = await res.json();
+      if (res.status === 401) setNeedLogin(true);
+      if (!res.ok) throw new Error(res.status === 403 ? "Only patient accounts can book." : data.message);
+      setDone(true);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Could not book. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const slug = doctor?.name.toLowerCase().replace(/^dr[.\s_-]*/, "").trim().replace(/[^a-z0-9]+/g, "-");
+  return (
+    <div className="flex flex-1 flex-col bg-[#F2F2F4]">
+      <Navbar />
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-20 pt-36 text-[#15151A]">
+        <Link href="/doctors" className="text-sm font-bold">&larr; All doctors</Link>
+        {error && <p className="mt-4 rounded-3xl bg-white p-8 text-center">{error}</p>}
+        {!error && !doctor && <p className="mt-4 rounded-3xl bg-white p-8 text-center">Loading...</p>}
+        {doctor && (
+          <div className="mt-4 grid items-start gap-5 md:grid-cols-2">
+            <section className="rounded-3xl bg-white p-6 shadow-md">
+              <img src={doctor.photo || `/images/doctors/${slug}.jpg`} alt={doctor.name} onError={(e) => { e.currentTarget.style.display = "none"; }} className="mb-4 h-64 w-full rounded-2xl object-cover object-top" />
+              <h1 className="text-2xl font-extrabold">{doctor.name}</h1>
+              <p className="text-sm text-slate-500">{doctor.department}{doctor.specialization ? ` - ${doctor.specialization}` : ""}</p>
+              <p className="mt-2 text-sm">{doctor.qualification?.join(", ")}</p>
+              <p className="text-sm">{doctor.experience ?? 0} years experience</p>
+              <p className="text-sm">{doctor.location}</p>
+              <p className="mt-2 text-lg font-bold">Fee: &#2547;{doctor.fee}</p>
+              {doctor.bio && <p className="mt-2 text-sm text-slate-600">{doctor.bio}</p>}
+            </section>
+            {done ? (
+              <section role="status" className="rounded-3xl bg-white p-6 shadow-md">
+                <h2 className="text-xl font-extrabold">Appointment requested</h2>
+                <p className="mt-2 text-sm">{doctor.name}, {date} at {timeSlot}. Status: Pending.</p>
+              </section>
+            ) : (
+              <form onSubmit={book} className="space-y-4 rounded-3xl bg-white p-6 shadow-md">
+                <h2 className="text-xl font-extrabold">Book Appointment</h2>
+                <label className="block text-sm font-bold">Date
+                  <input type="date" required min={range.min} max={range.max} value={date} onChange={(e) => setDate(e.target.value)} className={`${field} mt-1`} />
+                </label>
+                <div>
+                  <p className="text-sm font-bold">Time</p>
+                  <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
+                    {slots.map((s) => (
+                      <button key={s} type="button" aria-pressed={timeSlot === s} onClick={() => setTimeSlot(s)} className={`rounded-full border px-2 py-2 text-xs font-bold ${timeSlot === s ? "border-[#15151A] bg-[#15151A] text-white" : "border-slate-200"}`}>{s}</button>
+                    ))}
+                  </div>
+                </div>
+                <label className="block text-sm font-bold">Your problem (optional)
+                  <textarea rows={3} maxLength={500} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} className={`${field} mt-1`} />
+                </label>
+                {message && <p role="alert" className="text-sm text-red-600">{message}</p>}
+                {needLogin && <p role="alert" className="text-sm">Please <Link href="/login" className="font-bold underline">log in</Link> as a patient, then open this doctor again.</p>}
+                <button type="submit" disabled={busy} className="w-full rounded-full bg-[#15151A] py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Booking..." : "Confirm Booking"}</button>
+              </form>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

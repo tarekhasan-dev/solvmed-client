@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
-export default function PippaPopup() {
+function PippaPopupInner() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // login/register er por
@@ -50,4 +50,8 @@ export default function PippaPopup() {
       </AnimatePresence>
     </MotionConfig>
   );
+}
+import { Suspense } from "react";
+export default function PippaPopup() {
+  return <Suspense fallback={null}><PippaPopupInner /></Suspense>;
 }

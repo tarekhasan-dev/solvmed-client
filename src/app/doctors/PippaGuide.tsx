@@ -18,7 +18,7 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
   const [reply, setReply] = useState(start);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [history, setHistory] = useState<{ from: string; text: string; doctors?: { name: string; fee: number }[] }[]>([]);
+  const [history, setHistory] = useState<{ from: string; text: string; doctors?: { id: string; name: string; fee: number }[] }[]>([]);
   function choose(department: string) {
     setPicked(department);
     onPick(department);
@@ -72,7 +72,7 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
                     <div key={history.length - i} className={`w-fit max-w-[90%] shrink-0 rounded-2xl p-3 text-sm whitespace-pre-line ${m.from === "user" ? "self-end bg-[#15151A] text-white" : "self-start bg-sky-50"}`}>{m.text}{m.doctors?.map((d) => (
                       <span key={d.name} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2">
                         <span className="min-w-0 flex-1"><strong className="block text-xs">{d.name}</strong><span className="text-[11px] text-slate-500">&#2547;{d.fee}</span></span>
-                        <a href={`/doctors?search=${encodeURIComponent(d.name)}`} className="shrink-0 rounded-full bg-[#15151A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0B6FAE]">Book Now</a>
+                        <a href={`/doctors/${d.id}`} className="shrink-0 rounded-full bg-[#15151A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0B6FAE]">Book Now</a>
                       </span>
                     ))}</div>
                   ))}
