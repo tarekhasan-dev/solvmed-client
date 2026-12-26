@@ -69,7 +69,7 @@ export default function PippaGuide({ onPick }: { onPick: (department: string) =>
                 <div aria-live="polite" className="flex max-h-48 flex-col-reverse gap-2 overflow-y-auto">
                   {busy && <p className="animate-pulse text-xs text-slate-400">Pippa is typing...</p>}
                   {[...history].reverse().map((m, i) => (
-                    <p key={history.length - i} className={`w-fit max-w-[90%] shrink-0 rounded-2xl p-3 text-sm ${m.from === "user" ? "self-end bg-[#15151A] text-white" : "self-start bg-sky-50"}`}>{m.text}</p>
+                    <p key={history.length - i} className={`w-fit max-w-[90%] shrink-0 rounded-2xl p-3 text-sm whitespace-pre-line ${m.from === "user" ? "self-end bg-[#15151A] text-white" : "self-start bg-sky-50"}`}>{m.text}</p>
                   ))}
                 </div>
               )}{picked && history.length === 0 ? (

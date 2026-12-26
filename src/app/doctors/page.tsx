@@ -6,7 +6,7 @@ import { ArrowUpRight, Baby, Bone, Brain, HeartPulse, MapPin, Search, Sparkles, 
 import Navbar from "@/components/home/Navbar";
 import PippaGuide from "./PippaGuide";
 const photos: Record<string, string> = { "nusrat-karim": "/images/doctors/nusrat-karim.jpg", "mahbub-alam": "/images/doctors/mahbub-alam.jpg", "arif-mahmud": "/images/doctors/arif-mahmud.jpg", "kazi-rafiq": "/images/doctors/kazi-rafiq.jpg", "doctor-3": "/images/doctors/doctor-3.jpg", "doctor-2": "/images/doctors/doctor-2.jpg", "farzana-haque": "/images/doctors/farzana-haque.jpg", "sadia-rahman": "/images/doctors/sadia-rahman.jpg", "shafiq-chowdhury": "/images/doctors/shafiq-chowdhury.jpg", "sharmin-akter": "/images/doctors/sharmin-akter.jpg", "doctor-1": "/images/doctors/doctor-1.jpg", "doctor-4": "/images/doctors/doctor-4.jpg", "tanvir-ahmed": "/images/doctors/tanvir-ahmed.jpg", "rumana-islam": "/images/doctors/rumana-islam.jpg", "imran-hossain": "/images/doctors/imran-hossain.jpg", "lamia-sultana": "/images/doctors/lamia-sultana.jpg" };
-const API = "http://localhost:5000/api/doctors";
+const API = `${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "")}/api/doctors`;
 const departments = [
   { name: "Cardiology", icon: HeartPulse },
   { name: "Neurology", icon: Brain },
