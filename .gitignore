@@ -45,3 +45,7 @@ navbar-dump.txt
 
 # Backup files
 *.bak*
+
+*.bak*
+*-dump.txt
+.env*
