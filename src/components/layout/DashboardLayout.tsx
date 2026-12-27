@@ -159,25 +159,7 @@ export default function DashboardLayout({
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 pb-3 pt-4">
-          <div className="flex items-center gap-3 rounded-2xl bg-[#EEF4F9] p-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0A2D4D] text-base font-bold text-white">
-              {profilePhoto || user.profileImage ? (
-                <img src={profilePhoto || user.profileImage} alt="Profile" className="h-full w-full object-cover" />
-              ) : (
-                initials(user.name) || "U"
-              )}
-            </div>
-            <div className="min-w-0 leading-tight">
-              <p className="truncate text-[14px] font-bold">{user.name}</p>
-              <p className="mt-0.5 truncate text-[12px] text-slate-500">
-                {user.role === "admin" ? "Administrator" : getRoleLabel(user.role)}
-              </p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Online
-              </p>
-            </div>
-          </div>
+          
           <nav className="mt-5 space-y-5">
             {sections.map(section => (
               <section key={section.title}>

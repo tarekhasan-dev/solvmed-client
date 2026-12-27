@@ -58,7 +58,7 @@ export default function Navbar() {
   }, [pathname]);
   useEffect(() => {
     function onScroll() {
-      setScrolled(window.scrollY > 24);
+      setScrolled(pathname === "/" && window.scrollY > 24);
       let next = "home";
       for (const id of ["ai-assistant"]) {
         const el = document.getElementById(id);
@@ -96,7 +96,7 @@ export default function Navbar() {
     router.replace("/login");
   }
   const initials = prettyName(user?.name ?? "").split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "U";
-  const selected = pathname === "/" ? current : pathname.startsWith("/specialties") ? "specialties" : pathname.startsWith("/doctors") ? "doctors" : pathname.startsWith("/ai-assistant") ? "ai-assistant" : pathname.startsWith("/contact") ? "contact" : pathname.startsWith("/clinics") ? "clinics" : pathname.startsWith("/services") ? "services" : null;
+  const selected = pathname === "/" ? current : pathname.startsWith("/specialties") ? "specialties" : pathname.startsWith("/doctors") ? "doctors" : pathname.startsWith("/ai-assistant") ? "ai-assistant" : pathname.startsWith("/contact") ? "contact" : pathname.startsWith("/contact") ? "contact" : pathname.startsWith("/clinics") ? "clinics" : pathname.startsWith("/services") ? "services" : null;
   return (
     <>
       {pathname !== "/" && <style data-page-bg="">{`main { background: linear-gradient(180deg, #EEEBFF 0px, #E8EFFF 320px, #F8FAFF 900px) !important; } main > section, main > div > section, main > div:not([class*="rounded"]) { background-color: transparent !important; } main > section:not([class*="text-white"]), main > div > section:not([class*="text-white"]) { background-image: none !important; }`}</style>}

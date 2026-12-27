@@ -88,11 +88,10 @@ export default function TrustSection() {
           </div><div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {services.map(({ icon: Icon, title, text }, i) => (
               <motion.div key={title} {...rise(i * 0.12)}>
-                <div className="group relative h-full overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-2 hover:text-white hover:shadow-2xl">
-                  <span aria-hidden className="absolute inset-0 translate-y-full bg-gradient-to-br from-[#6d28d9] to-[#2563eb] transition-transform duration-500 group-hover:translate-y-0" />
-                  <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-[#6d28d9] transition group-hover:scale-110 group-hover:bg-white"><Icon size={22} /></span>
+                <div className="group relative h-full overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-[#6d28d9] transition group-hover:scale-110"><Icon size={22} /></span>
                   <h3 className="relative mt-4 text-sm font-bold">{title}</h3>
-                  <p className="relative mt-1 text-xs leading-relaxed text-slate-500 group-hover:text-white/90">{text}</p>
+                  <p className="relative mt-1 text-xs leading-relaxed text-slate-500">{text}</p>
                 </div>
               </motion.div>
             ))}

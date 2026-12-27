@@ -15,6 +15,7 @@ import {
 const links = [
   { label: "Home", href: "/", icon: House },
   { label: "Find Doctors", href: "/doctors", icon: UserRound },
+  { label: "Health Packages", href: "/health-packages", icon: UserRound },
   { label: "AI Assistant", href: "/ai-assistant", icon: Bot },
   { label: "Contact", href: "/contact", icon: Mail },
 ];

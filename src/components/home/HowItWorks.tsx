@@ -3,8 +3,11 @@ import SeniorDoctors from "@/components/home/SeniorDoctors";
 
 import Link from "next/link";
 import DoctorSlider from "@/components/home/DoctorSlider";
+import ViewAllButton from "@/components/home/ViewAllButton";
+import SpecialistInfo from "@/components/home/SpecialistInfo";
+import SymptomFinder from "@/components/home/SymptomFinder";
 import { motion, MotionConfig } from "framer-motion";
-import { ArrowUpRight, CalendarCheck, Search, Stethoscope } from "lucide-react";
+import { CalendarCheck, Search, Stethoscope } from "lucide-react";
 const steps = [
   { icon: Search, title: "Choose a specialist", text: "Browse doctors by department." },
   { icon: CalendarCheck, title: "Schedule a visit", text: "Select a date and time that suit you." },
@@ -20,10 +23,12 @@ export default function HowItWorks() {
               <h2 className="text-2xl font-extrabold sm:text-3xl">Expert care in three simple steps</h2>
               <p className="mt-2 text-sm text-slate-500">Find the right specialist, reserve a convenient time and consult with confidence.</p>
             </div>
-            <Link href="/doctors" className="inline-flex w-fit items-center gap-2 rounded-full bg-[#0A2D4D] px-5 py-2.5 text-xs font-bold text-white">View All Doctors <ArrowUpRight size={15} /></Link>
+            <ViewAllButton />
           </div>
 <SeniorDoctors />
           <DoctorSlider />
+          <SpecialistInfo />
+          <SymptomFinder />
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {steps.map(({ icon: Icon, title, text }, i) => (

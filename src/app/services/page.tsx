@@ -1,34 +1,65 @@
+
+import ServiceCards from "@/components/home/ServiceCards";
+import HealthPackages from "@/app/health-packages/HealthPackages";
 import Link from "next/link";
-import { ArrowRight, Bot, CalendarCheck, FileText, Hospital, Phone, Stethoscope, Video } from "lucide-react";
+import ServiceView from "./ServiceView";
+import { Activity, ArrowRight, Baby, Bone, Bot, Brain, CalendarCheck, CheckCircle2, FileText, HeartPulse, Hospital, Package, Phone, Sparkles, Stethoscope, Video } from "lucide-react";
 import Navbar from "@/components/home/Navbar";
 const doctors = ["imran-hossain", "farzana-haque", "lamia-sultana"];
-const small = [
-  { icon: CalendarCheck, title: "Appointment booking", text: "Choose a doctor, a date and a time slot.", href: "/doctors", tint: "bg-[#FFF0E6]" },
-  { icon: Hospital, title: "Clinic visits", text: "Check visiting days and hours before you go.", href: "/clinics", tint: "bg-[#E6F6F1]" },
-  { icon: Video, title: "Online or in person", text: "Consult by video or visit the chamber.", href: "/doctors", tint: "bg-[#EAF1FF]" },
-  { icon: FileText, title: "Health records", text: "Keep your visit history in your account.", href: "/login", tint: "bg-[#F2ECFF]" },
+const features = [
+  { icon: Stethoscope, title: "Specialist search", text: "Compare doctors before you choose.", href: "/doctors", action: "Browse doctors", color: "bg-[#0A2D4D]", facts: [["Departments", "6"], ["Compare by", "Fee and rating"], ["Also see", "Experience"]] },
+  { icon: Bot, title: "AI health assistant", text: "Tell Pippa what you feel.", href: "/ai-assistant", action: "Ask Pippa", color: "bg-violet-700", facts: [["Example", "Knee pain"], ["Suggests", "Orthopedics"], ["Then", "See doctors"]] },
+  { icon: Package, title: "Health Packages", text: "Preventive screening plans.", href: "#health-packages", action: "See packages", color: "bg-amber-600", facts: [["Diabetic", "৳500"], ["Executive, Full Body", "from ৳6,000"], ["Family", "from ৳8,900"]] },
 ];
-const steps = [["Find", "Search by department or ask Pippa."], ["Book", "Pick an open day and time."], ["Visit", "See your doctor and keep the history."]];
+const small = [
+  { icon: CalendarCheck, title: "Appointment planner", text: "Several doctors at once", href: "/dashboard/patient/appointments" },
+  { icon: Hospital, title: "Clinic visits", text: "Days, hours and fees", href: "/clinics" },
+  { icon: Video, title: "Online or in person", text: "Video or chamber visit", href: "/doctors" },
+  { icon: FileText, title: "Health records", text: "Reports and prescriptions", href: "/dashboard/patient/records" },
+];
+const departments = [
+  { icon: HeartPulse, name: "Cardiology", signs: "Blood pressure, palpitations, chest discomfort" },
+  { icon: Brain, name: "Neurology", signs: "Frequent headache, numbness, seizures" },
+  { icon: Bone, name: "Orthopedics", signs: "Knee, joint or back pain, injuries" },
+  { icon: Sparkles, name: "Dermatology", signs: "Rash, acne, itching, hair fall" },
+  { icon: Baby, name: "Pediatrics", signs: "Child fever, growth and vaccines" },
+  { icon: Activity, name: "General Medicine", signs: "Fever, weakness, diabetes follow-up" },
+];
+const steps = [
+  ["Find", "Pick a department above or ask Pippa."],
+  ["Plan", "Choose an open day and time slot."],
+  ["Confirm", "Contact the chamber before you travel."],
+  ["Follow up", "Save the prescription for next time."],
+];
+const bring = ["Previous prescriptions", "Recent test reports", "List of current medicines", "Allergy information"];
+const hours = [["Morning", "10:00 AM - 1:00 PM"], ["Evening", "5:00 PM - 9:00 PM"]];
 const faqs = [
-  ["Which department should I choose?", "Describe your symptoms to the AI assistant and it will suggest one. It is a guide, not a diagnosis."],
+  ["Which department should I choose?", "Use the guide on this page or describe your symptoms to the AI assistant. It is a guide, not a diagnosis."],
   ["Where can I see the fee?", "Each doctor profile and clinic panel shows the consultation fee."],
   ["How do I know when a doctor sits?", "The Clinics page shows visiting days and hours for every chamber."],
+  ["Does saving a plan book the doctor?", "No. Your plan stays on this browser. Contact the chamber to confirm."],
 ];
 const pill = "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5";
-const purple = "bg-gradient-to-r from-[#6d28d9] to-[#2563eb] text-white";
+const panel = "rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm";
+const title = "text-3xl font-extrabold tracking-tight md:text-4xl";
 export default function ServicesPage() {
   return (
     <>
       <Navbar />
-      <main className="overflow-hidden bg-white text-[#0A2D4D]">
-        <section className="bg-gradient-to-b from-[#EEEBFF] via-[#E8EFFF] to-white px-5 pt-36">
+      <ServiceView packages={<HealthPackages embedded />}>
+      <main className="overflow-hidden text-[#0A2D4D]">
+        <section className="px-5 pt-36">
           <div className="mx-auto grid max-w-6xl items-end gap-10 lg:grid-cols-2">
             <div className="self-center pb-12">
               <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight md:text-7xl">Every step of your care</h1>
-              <p className="mt-5 max-w-md text-slate-600">From finding the right specialist to remembering your last visit, SolvMed keeps it in one place.</p>
+              <p className="mt-5 max-w-md text-slate-600">Find a specialist, plan your visit, choose a health package and keep your history in one place.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/doctors" className={`${pill} ${purple} shadow-lg shadow-violet-500/30`}>Find a doctor <ArrowRight size={16} /></Link>
-                <Link href="/clinics" className={`${pill} bg-[#0A2D4D] text-white`}>View clinics</Link>
+                <Link href="/doctors" className={`${pill} bg-[#0A2D4D] text-white shadow-lg`}>Find a doctor <ArrowRight size={16} /></Link>
+                <a href="#health-packages" className={`${pill} hp-glow relative text-white`}>
+                  <span className="hp-shine" aria-hidden="true" />
+                  <Package size={18} className="hp-icon" /> Health packages <ArrowRight size={16} />
+                  <span className="absolute -right-2 -top-3 rounded-full bg-[#0A2D4D] px-2 py-0.5 text-[10px] font-extrabold text-amber-300">From ৳500</span>
+                </a>
               </div>
             </div>
             <div className="flex items-end justify-center gap-3">
@@ -38,54 +69,108 @@ export default function ServicesPage() {
             </div>
           </div>
         </section>
-        <section className="mx-auto max-w-6xl px-5 py-16">
-          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">What you can do here</h2>
-          <div className="mt-8 grid gap-5 lg:grid-cols-2">
-            <Link href="/doctors" className="rounded-[32px] bg-gradient-to-br from-[#6d28d9] to-[#2563eb] p-8 text-white shadow-xl shadow-violet-500/20 transition hover:-translate-y-1">
-              <Stethoscope size={34} />
-              <h3 className="mt-6 text-2xl font-extrabold">Specialist search</h3>
-              <p className="mt-2 text-sm text-white/85">Compare doctors by department, experience, rating and fee.</p>
-              <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold">
-                {["Cardiology", "Dermatology", "General Medicine", "Neurology", "Orthopedics", "Pediatrics"].map((name) => <span key={name} className="rounded-full bg-white/20 px-3 py-1.5">{name}</span>)}
-              </div>
-            </Link>
-            <Link href="/ai-assistant" className="rounded-[32px] bg-[#0A2D4D] p-8 text-white shadow-xl transition hover:-translate-y-1">
-              <Bot size={34} />
-              <h3 className="mt-6 text-2xl font-extrabold">AI health assistant</h3>
-              <p className="ml-auto mt-4 w-fit rounded-2xl rounded-br-sm bg-[#2563eb] px-4 py-2 text-sm">My knee hurts when I walk.</p>
-              <p className="mt-3 w-fit max-w-xs rounded-2xl rounded-bl-sm bg-white/10 px-4 py-2 text-sm">An orthopedics doctor can check that. Want to see who is available?</p>
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-sky-300">Ask Pippa <ArrowRight size={14} /></span>
-            </Link>
+        <section className="mx-auto max-w-6xl px-5 py-14">
+          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">What you can do here</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {features.map(({ icon: Icon, title: name, text, href, action, color, facts }) => (
+              <Link key={name} href={href} className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                <div className={`flex items-center gap-3 p-4 text-white ${color}`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15"><Icon size={20} /></span>
+                  <span>
+                    <span className="block text-base font-extrabold">{name}</span>
+                    <span className="block text-xs text-white/80">{text}</span>
+                  </span>
+                </div>
+                <dl className="flex-1 divide-y divide-slate-100 px-4 py-1">
+                  {facts.map(([label, value]) => (
+                    <div key={label} className="flex justify-between gap-3 py-2.5 text-xs">
+                      <dt className="text-slate-500">{label}</dt>
+                      <dd className="text-right font-extrabold">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <span className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs font-bold text-[#0B6FAE]">{action} <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span>
+              </Link>
+            ))}
           </div>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {small.map(({ icon: Icon, title, text, href, tint }) => (
-              <Link key={title} href={href} className={`rounded-[28px] p-6 transition hover:-translate-y-1 hover:shadow-xl ${tint}`}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#6d28d9] shadow-sm"><Icon size={22} /></span>
-                <h3 className="mt-8 font-extrabold">{title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{text}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {small.map(({ icon: Icon, title: name, text, href }) => (
+              <Link key={name} href={href} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:border-[#0B6FAE]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0B6FAE]"><Icon size={18} /></span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-extrabold leading-tight">{name}</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">{text}</span>
+                </span>
               </Link>
             ))}
           </div>
         </section>
+      <ServiceCards />
         <section className="mx-auto max-w-6xl px-5">
-          <ol className="grid gap-8 rounded-[32px] bg-gradient-to-r from-[#EDE7FF] via-[#F6EAF6] to-[#E3EEFF] p-8 text-center md:grid-cols-3">
-            {steps.map(([title, text], i) => (
-              <li key={title}>
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-xl font-extrabold text-[#6d28d9] shadow-md">{i + 1}</span>
-                <h3 className="mt-4 text-xl font-extrabold">{title}</h3>
+          <h2 className={title}>Which doctor do you need?</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {departments.map(({ icon: Icon, name, signs }) => (
+              <Link key={name} href="/doctors" className={`${panel} flex items-start gap-4 transition hover:border-[#0B6FAE]`}>
+                <Icon size={26} className="shrink-0 text-[#0B6FAE]" />
+                <span>
+                  <span className="block font-extrabold">{name}</span>
+                  <span className="mt-1 block text-sm text-slate-600">{signs}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div role="region" aria-label="Emergency warning signs" className="mt-6 overflow-hidden rounded-3xl bg-gradient-to-r from-[#7F1D1D] to-[#DC2626] p-6 text-white shadow-xl shadow-red-900/20">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center">
+              <span className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+                <span className="absolute inset-0 rounded-full bg-white/30 motion-safe:animate-ping" />
+                <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white text-red-600"><Phone size={24} /></span>
+              </span>
+              <div className="flex-1">
+                <h3 className="text-xl font-extrabold">Emergency? Do not wait for an appointment</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {["Severe chest pain", "Trouble breathing", "Sudden weakness", "Face drooping or unclear speech", "Heavy bleeding", "Unconsciousness"].map((sign) => (
+                    <li key={sign} className="rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold">{sign}</li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-white/80">Go to the nearest hospital. Do not drive yourself.</p>
+              </div>
+              <a href="tel:999" className="shrink-0 rounded-2xl bg-white px-8 py-4 text-center text-red-700 shadow-lg transition hover:-translate-y-0.5">
+                <span className="block text-xs font-bold">Call now</span>
+                <span className="block text-3xl font-extrabold">999</span>
+              </a>
+            </div>
+          </div>
+        </section>
+        <section className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className={title}>Your visit, step by step</h2>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map(([name, text], i) => (
+              <li key={name} className={panel}>
+                <span className="text-4xl font-extrabold text-sky-200">0{i + 1}</span>
+                <h3 className="mt-3 text-lg font-extrabold">{name}</h3>
                 <p className="mt-1 text-sm text-slate-600">{text}</p>
               </li>
             ))}
           </ol>
-        </section>
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[1fr_1.5fr]">
-          <div>
-            <h2 className="text-3xl font-extrabold tracking-tight">Questions patients ask</h2>
-            <a href="tel:999" className={`${pill} mt-6 bg-red-50 text-red-700`}><Phone size={16} /> Emergency? Call 999</a>
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div className={panel}>
+              <h3 className="text-lg font-extrabold">What to bring</h3>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {bring.map((item) => <li key={item} className="flex items-center gap-2 text-sm"><CheckCircle2 size={17} className="shrink-0 text-emerald-600" /> {item}</li>)}
+              </ul>
+            </div>
+            <div className={panel}>
+              <h3 className="text-lg font-extrabold">Usual chamber hours</h3>
+              {hours.map(([label, time]) => <p key={label} className="mt-3 flex justify-between border-b border-slate-100 pb-2 text-sm"><span className="text-slate-500">{label}</span><strong>{time}</strong></p>)}
+              <p className="mt-3 text-xs text-slate-500">Gulshan, Dhanmondi, Banani, Uttara, Mirpur and Mohammadpur. Days differ by doctor.</p>
+            </div>
           </div>
-          <div className="divide-y divide-slate-200">
+        </section>
+        <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 lg:grid-cols-[1fr_1.5fr]">
+          <h2 className={title}>Questions patients ask</h2>
+          <div className="space-y-3">
             {faqs.map(([question, answer]) => (
-              <details key={question} className="py-4">
+              <details key={question} className="rounded-2xl border border-slate-200 bg-white p-4">
                 <summary className="cursor-pointer font-bold">{question}</summary>
                 <p className="mt-2 text-sm text-slate-600">{answer}</p>
               </details>
@@ -93,6 +178,8 @@ export default function ServicesPage() {
           </div>
         </section>
       </main>
+      </ServiceView>
+      
     </>
   );
 }

@@ -1,29 +1,20 @@
 "use client";
-const hues = [350, 25, 48, 135, 188, 262, 305];
-function light(el: HTMLElement, i: number) {
-  el.getAnimations().forEach((a) => a.cancel());
-  const color = `hsl(${hues[i % hues.length]} 90% 62%)`;
-  const tilt = i % 2 ? 9 : -9;
-  el.animate(
-    [
-      { color: "#fff", transform: "rotate(0deg)", offset: 0 },
-      { color, transform: `rotate(${tilt}deg) translateY(-4px)`, offset: 0.08 },
-      { color, transform: `rotate(${-tilt / 2}deg)`, offset: 0.16 },
-      { color, transform: "rotate(0deg)", offset: 0.25 },
-      { color, offset: 0.65 },
-      { color: "#fff", transform: "rotate(0deg)", offset: 1 },
-    ],
-    { duration: 2600, easing: "ease-out" },
-  );
-}
+import { motion, useReducedMotion } from "framer-motion";
 export default function RainbowTitle({ className }: { className: string }) {
+  const still = useReducedMotion();
   return (
-    <h1 aria-label="SOLVMED" className={`w-fit select-none whitespace-nowrap text-white ${className}`}>
-      {"SOLVMED".split("").map((letter, i) => (
-        <span key={i} aria-hidden onPointerEnter={(e) => light(e.currentTarget, i)} className="inline-block">
-          {letter}
-        </span>
-      ))}
-    </h1>
+    <motion.h1
+      aria-label="SOLVMED"
+      initial={still ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      className={`w-fit whitespace-nowrap tracking-[-0.04em] ${className}`}
+    >
+      <span aria-hidden className="block pr-[0.05em]">
+        <span className="text-[#0A2D4D]">SOLV</span>
+        <span className="text-[#0B6FAE]">MED</span>
+      </span>
+      <span aria-hidden className="mt-[0.08em] block h-1 w-[0.9em] rounded-full bg-[#0B6FAE]" />
+    </motion.h1>
   );
 }

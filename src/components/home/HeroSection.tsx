@@ -1,5 +1,4 @@
 import Link from "next/link";
-import RainbowTitle from "@/components/home/RainbowTitle";
 import Navbar from "@/components/home/Navbar";
 import { ArrowRight, Check, HeartPulse, Star } from "lucide-react";
 const stats = [
@@ -20,7 +19,7 @@ export default function HeroSection() {
             <span>12,400+ Appointments Booked</span>
             <span className="flex items-center gap-1"><Star size={12} fill="currentColor" /> 4.9 Rating</span>
           </div>
-          <RainbowTitle className="mt-5 text-[64px] font-extrabold leading-none sm:text-[96px] xl:text-[124px]" />
+          <h1 className="mt-5 text-[64px] font-extrabold leading-none sm:text-[96px] xl:text-[124px]">SOLV<span style={{ color: "#dc2626" }}>MED</span></h1>
           <h2 className="mt-2 text-2xl font-bold sm:text-[34px]">Healthcare, Connected.</h2>
           <p className="mt-4 max-w-[440px] text-[16px] leading-relaxed text-white/90">
             Together, advancing healthcare through verified specialists, AI triage, and instant appointment booking.

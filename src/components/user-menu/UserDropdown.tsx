@@ -88,7 +88,7 @@ export default function UserDropdown({
           </span>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="user-menu min-h-0 flex-1 overflow-y-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {getRoleMenu(user.role).map((section, i) => (
           <section
             key={section.title}
