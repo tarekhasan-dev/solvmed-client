@@ -85,6 +85,7 @@ export default function Footer() {
           <p>Developed by <strong className="text-slate-900">Tarek Hasan</strong></p>
         </div>
       </div>
+      <p className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-4 text-center text-xs text-slate-500"><strong>Health disclaimer:</strong> SolvMed provides general information and appointment booking. It does not replace medical advice, diagnosis or treatment. In an emergency, call 999.</p>
     </footer>
   );
 }
