@@ -248,7 +248,7 @@ export default function DashboardLayout({
             </p>
             <p className="mt-0.5 truncate text-[11px] text-slate-500 sm:text-[12px]">
               <span className="sm:hidden">{new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-              <span className="hidden sm:inline">Welcome back to SolvMed</span>
+              <span className="hidden sm:inline">{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}, {user.name.split(" ")[0]}</span>
             </p>
           </div>
           <HeaderActions role={user.role} />
@@ -256,13 +256,13 @@ export default function DashboardLayout({
             <p className="text-[13px] font-semibold">{user.name}</p>
             <p className="text-[11px] text-slate-500">{getRoleLabel(user.role)}</p>
           </div>
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0A2D4D] text-sm font-bold text-white sm:h-10 sm:w-10">
+                    <Link href={"/dashboard/" + user.role.toLowerCase() + "/profile"} aria-label="My Profile" title="My Profile" className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0A2D4D] text-sm font-bold text-white sm:h-10 sm:w-10">
             {profilePhoto || user.profileImage ? (
               <img src={profilePhoto || user.profileImage} alt="Profile" className="h-full w-full object-cover" />
             ) : (
               initials(user.name) || "U"
             )}
-          </div>
+          </Link>
         </header>
         <main className="mx-auto w-full max-w-[1500px] p-4 sm:p-7">
           {children}

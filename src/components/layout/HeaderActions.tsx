@@ -1,53 +1,43 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKey } from "react";
 import Link from "next/link";
-import { Bell, Calendar, Search, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowRight, Calendar, Plus, Search } from "lucide-react";
+import NotificationBell from "@/components/NotificationBell";
+import { getRoleMenu } from "@/components/user-menu/menuConfig";
 import type { UserRole } from "@/lib/auth";
-const MINUTE = 60 * 1000;
-const adminItems = [
-  { id: 1, title: "Doctor verification", text: "Dr. Mahmud Hasan submitted documents", ago: 12, href: "/dashboard/admin/doctors" },
-  { id: 2, title: "New appointment", text: "Khadiza booked a Cardiology appointment", ago: 24, href: "/dashboard/admin/appointments" },
-  { id: 3, title: "New clinic", text: "CarePlus Diagnostic Center registered", ago: 60, href: "/dashboard/admin/clinics" },
-  { id: 4, title: "Payout processed", text: "Payment sent to Dr. Nusrat Jahan", ago: 120, href: "/dashboard/admin/payments" },
-  { id: 5, title: "System backup", text: "Backup completed successfully", ago: 1500, href: "/dashboard/admin/activity" },
-];
-function timeAgo(from: number, now: number) {
-  const minutes = Math.max(1, Math.floor((now - from) / MINUTE));
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
-  return `${Math.floor(hours / 24)} day ago`;
-}
-function fullDate(value: number) {
-  return new Date(value).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 export default function HeaderActions({ role }: { role: UserRole }) {
-  const [now, setNow] = useState(() => Date.now());
-  const [items, setItems] = useState(() =>
-    (role === "admin" ? adminItems : []).map((item) => ({
-      ...item,
-      time: Date.now() - item.ago * MINUTE,
-      read: false,
-    }))
-  );
-  const [panel, setPanel] = useState<"search" | "bell" | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [picked, setPicked] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const unread = items.filter((item) => !item.read).length;
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30 * 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pages: { href: string; label: string; description?: string }[] = getRoleMenu(role).flatMap((section) => section.items);
+  if (role === "patient") pages.push({ href: "/doctors", label: "Find a doctor", description: "Book appointment" }, { href: "/dashboard/patient/checkout", label: "Make payment", description: "Pay and receipts" });
+  const text = query.trim().toLowerCase();
+  const results = pages.filter((p) => (p.label + " " + (p.description ?? "")).toLowerCase().includes(text)).slice(0, 6);
+  const close = () => {
+    setOpen(false);
+    setMobile(false);
+    setQuery("");
+    setPicked(0);
+  };
+  useEffect(() => { close(); }, [pathname]);
   useEffect(() => {
     function onPointer(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setPanel(null);
+      if (!rootRef.current?.contains(event.target as Node)) close();
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setPanel(null);
+      if (event.key === "Escape") close();
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (window.innerWidth < 768) setMobile(true);
+        else inputRef.current?.focus();
+        setOpen(true);
+      }
     }
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -56,75 +46,70 @@ export default function HeaderActions({ role }: { role: UserRole }) {
       document.removeEventListener("keydown", onKey);
     };
   }, []);
-  function markRead(id: number) {
-    setItems((list) => list.map((item) => (item.id === id ? { ...item, read: true } : item)));
-    setPanel(null);
+  function onInputKey(event: ReactKey<HTMLInputElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setPicked((picked + step + results.length) % (results.length || 1));
+    }
+    if (event.key === "Enter" && results[picked]) {
+      router.push(results[picked].href);
+      close();
+    }
   }
+  const field = (auto: boolean) => (
+    <input ref={auto ? undefined : inputRef} autoFocus={auto} type="search" aria-label="Search pages" placeholder="Search pages..." value={query} onFocus={() => setOpen(true)} onChange={(e) => { setQuery(e.target.value); setPicked(0); setOpen(true); }} onKeyDown={onInputKey} className="w-full min-w-0 text-[13px] outline-none" />
+  );
+  const list = (
+    <ul className="mt-2 space-y-1">
+      {results.map((p, i) => (
+        <li key={p.href + p.label}>
+          <Link href={p.href} onClick={close} onMouseEnter={() => setPicked(i)} className={"flex items-center gap-3 rounded-xl px-3 py-2 " + (picked === i ? "bg-indigo-50" : "")}>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-bold text-[#0A2D4D]">{p.label}</span>
+              {p.description && <span className="block truncate text-[11px] text-slate-500">{p.description}</span>}
+            </span>
+            <ArrowRight size={14} className="shrink-0 text-indigo-500" />
+          </Link>
+        </li>
+      ))}
+      {!results.length && <li className="px-3 py-3 text-[12px] text-slate-500">No page found</li>}
+    </ul>
+  );
   return (
-    <div ref={rootRef} className="flex shrink-0 items-center gap-1 sm:gap-3">
-      <div className="hidden w-[200px] items-center gap-2 rounded-xl border border-slate-200 bg-[#F4F7FB] px-3 py-2.5 md:flex xl:w-[340px]">
-        <Search size={16} className="shrink-0 text-slate-400" />
-        <input type="search" aria-label="Search" placeholder="Search..." className="w-full min-w-0 bg-transparent text-[13px] outline-none" />
+    <div ref={rootRef} className="smart-search flex shrink-0 items-center gap-1 sm:gap-3">
+      <div className="relative hidden md:block">
+        <div className="flex w-[190px] items-center gap-2 rounded-2xl border border-slate-200 bg-[#F4F7FB] px-3 py-2.5 focus-within:border-indigo-400 focus-within:bg-white focus-within:shadow-lg 2xl:w-[340px]">
+          <Search size={16} className="shrink-0 text-slate-400" />
+          {field(false)}
+          <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-1.5 text-[10px] font-bold text-slate-400 2xl:block">Ctrl K</kbd>
+        </div>
+        {open && <div className="absolute left-0 top-full z-50 w-80 rounded-2xl border border-slate-200 bg-white px-2 pb-2 shadow-2xl">{list}</div>}
       </div>
-      <button type="button" aria-label="Search" onClick={() => setPanel(panel === "search" ? null : "search")} className="rounded-full p-2 text-slate-600 hover:bg-slate-100 md:hidden">
+      <button type="button" aria-label="Search" onClick={() => setMobile(!mobile)} className="rounded-full p-2 text-slate-600 hover:bg-slate-100 md:hidden">
         <Search size={19} />
       </button>
-      {panel === "search" && (
-        <div className="absolute inset-x-3 top-full mt-2 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-lg md:hidden">
-          <Search size={16} className="shrink-0 text-slate-400" />
-          <input autoFocus type="search" aria-label="Search" placeholder="Search platform, doctors, users..." className="w-full min-w-0 bg-transparent text-[14px] outline-none" />
+      {mobile && (
+        <div className="absolute inset-x-3 top-full z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl md:hidden">
+          {field(true)}
+          {list}
         </div>
       )}
-      <span className="hidden items-center gap-2 whitespace-nowrap text-[13px] font-medium text-slate-600 lg:inline-flex">
-        <Calendar size={16} className="text-slate-500" />
-        {new Date(now).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+      <span className="hidden items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-[12px] font-bold text-slate-600 xl:inline-flex">
+        <Calendar size={15} className="text-indigo-500" />
+        {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
       </span>
-      <div className="sm:relative">
-        <button type="button" aria-label={`Notifications, ${unread} unread`} aria-expanded={panel === "bell"} onClick={() => setPanel(panel === "bell" ? null : "bell")} className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100">
-          <Bell size={20} />
-          {unread > 0 && (
-            <span className="absolute right-0 top-0 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
-              {unread}
-            </span>
-          )}
-        </button>
-        {panel === "bell" && (
-          <div className="absolute inset-x-3 top-full mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-xl sm:left-auto sm:right-0 sm:w-[360px]">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-              <p className="text-[15px] font-semibold text-[#0A2D4D]">Notifications</p>
-              <div className="flex items-center gap-2">
-                {unread > 0 && (
-                  <button type="button" onClick={() => setItems((list) => list.map((item) => ({ ...item, read: true })))} className="text-[12px] font-semibold text-[#1F6FB0]">
-                    Mark all read
-                  </button>
-                )}
-                <button type="button" aria-label="Close notifications" onClick={() => setPanel(null)} className="rounded-md p-1 hover:bg-slate-100">
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-            <ul className="max-h-[60vh] overflow-y-auto">
-              {items.length === 0 && (
-                <li className="px-4 py-8 text-center text-[13px] text-slate-500">No notifications yet</li>
-              )}
-              {items.map((item) => (
-                <li key={item.id} className="border-b border-slate-100 last:border-0">
-                  <Link href={item.href} onClick={() => markRead(item.id)} className={`flex gap-3 px-4 py-3 hover:bg-slate-50 ${item.read ? "" : "bg-sky-50/60"}`}>
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.read ? "bg-slate-300" : "bg-[#1F6FB0]"}`} />
-                    <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold text-[#0A2D4D]">{item.title}</span>
-                      <span className="mt-0.5 block text-[12.5px] text-slate-600">{item.text}</span>
-                      <span className="mt-1 block text-[11px] text-slate-400">
-                        {timeAgo(item.time, now)} - {fullDate(item.time)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      {role === "patient" && (
+        <Link href="/doctors" className="hidden items-center gap-1.5 whitespace-nowrap rounded-2xl bg-[#0A2D4D] px-4 py-2.5 text-[12px] font-bold text-white shadow-md 2xl:inline-flex">
+          <Plus size={15} />
+          Book
+        </Link>
+      )}
+      <NotificationBell key={role} />
+      <style>{`
+        .smart-search input[type="search"] { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; translate: none !important; }
+        html .smart-search .bell-btn.bell-btn { background: linear-gradient(135deg, #7C3AED, #2563EB) !important; }
+      `}</style>
     </div>
   );
 }
