@@ -18,7 +18,7 @@ function findCards(root: HTMLElement) {
   });
 }
 const emptyFields = (card?: HTMLElement) =>
-  card ? Array.from(card.querySelectorAll<HTMLInputElement>("input, select, textarea")).filter((f) => !["password", "file", "hidden"].includes(f.type)) : [];
+  card ? Array.from(card.querySelectorAll<HTMLInputElement>("input, select, textarea")).filter((f) => !["password", "file", "hidden"].includes(f.type) && !f.dataset.skip) : [];
 export default function ProfileSmartLayout({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);

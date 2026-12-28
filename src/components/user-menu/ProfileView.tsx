@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,6 +30,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   changeCurrentPassword,
   deactivateCurrentAccount,
@@ -37,13 +38,16 @@ import {
   getDashboardPath,
   logoutUser,
   updateCurrentUser,
+  extraFrom,
+  type ExtraProfile,
   type AuthUser,
   type UserGender,
   type UserRole,
 } from "@/lib/auth";
 import { prettyName } from "@/lib/displayName";
+import MedicalInfo from "./MedicalInfo";
 type LocalData = Record<string, string>;
-type ProfileForm = {
+type ProfileForm = Required<ExtraProfile> & {
   name: string;
   email: string;
   phone: string;
@@ -58,13 +62,6 @@ const personalFields = [
   ["gender", "Gender"],
   ["occupation", "Occupation"],
   ["address", "Full Address"],
-] as const;
-const medicalFields = [
-  ["blood", "Blood Group"],
-  ["body", "Weight & Height"],
-  ["allergy", "Allergies"],
-  ["chronic", "Chronic Conditions"],
-  ["emergency", "Emergency Contact"],
 ] as const;
 const adminLinks = [
   {
@@ -131,6 +128,7 @@ export default function ProfileView({ role }: { role: UserRole }) {
     gender: "",
     occupation: "",
     address: "",
+    ...extraFrom(null),
   });
   const [edit, setEdit] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -144,6 +142,8 @@ export default function ProfileView({ role }: { role: UserRole }) {
   const [passwordMessage, setPasswordMessage] = useState("");
   const [deactivateMessage, setDeactivateMessage] = useState("");
   const [note, setNote] = useState("");
+  const [ask, setAsk] = useState<"logout" | "deactivate" | null>(null);
+  const [emailPassword, setEmailPassword] = useState("");
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
@@ -167,12 +167,22 @@ export default function ProfileView({ role }: { role: UserRole }) {
           gender: currentUser.gender || "",
           occupation: currentUser.occupation || "",
           address: currentUser.address || "",
+          ...extraFrom(currentUser),
         });
         try {
           const saved = localStorage.getItem(
             `solvmed_profile_${currentUser.email}`
           );
           setData(saved ? JSON.parse(saved) : {});
+          const old = saved ? JSON.parse(saved) : {};
+          setProfile((p) => ({
+            ...p,
+            blood: p.blood || old.blood || "",
+            body: p.body || old.body || "",
+            allergy: p.allergy || old.allergy || "",
+            chronic: p.chronic || old.chronic || "",
+            emergency: p.emergency || old.emergency || "",
+          }));
         } catch {
           setData({});
         }
@@ -228,6 +238,18 @@ export default function ProfileView({ role }: { role: UserRole }) {
       setNote("Address must not exceed 500 characters.");
       return;
     }
+    if (normalizedEmail !== user.email && !emailPassword) {
+      setNote("Enter your current password to change email.");
+      return;
+    }
+    if (profile.postCode && !/^\d{4}$/.test(profile.postCode.trim())) {
+      setNote("Post code must be 4 digits.");
+      return;
+    }
+    if (profile.nid && !/^(\d{10}|\d{13}|\d{17})$/.test(profile.nid.trim())) {
+      setNote("NID must be 10, 13 or 17 digits.");
+      return;
+    }
     setSaving(true);
     setNote("");
     try {
@@ -239,6 +261,8 @@ export default function ProfileView({ role }: { role: UserRole }) {
         gender: profile.gender,
         occupation: profile.occupation.trim(),
         address: profile.address.trim(),
+        ...extraFrom(profile),
+        currentPassword: emailPassword,
       });
       if (!result.user) {
         throw new Error("Updated account information was not returned.");
@@ -261,6 +285,7 @@ export default function ProfileView({ role }: { role: UserRole }) {
         gender: updatedUser.gender || "",
         occupation: updatedUser.occupation || "",
         address: updatedUser.address || "",
+          ...extraFrom(updatedUser),
       });
       setEdit(false);
       setNote("Your profile has been updated successfully.");
@@ -285,6 +310,7 @@ export default function ProfileView({ role }: { role: UserRole }) {
       gender: user.gender || "",
       occupation: user.occupation || "",
       address: user.address || "",
+          ...extraFrom(user),
     });
     setEdit(false);
     setNote("");
@@ -309,6 +335,7 @@ export default function ProfileView({ role }: { role: UserRole }) {
         gender: user.gender || "",
         occupation: user.occupation || "",
         address: user.address || "",
+          ...extraFrom(user),
         profileImage: cropped.dataUrl,
       });
       if (!result.user) {
@@ -382,17 +409,18 @@ export default function ProfileView({ role }: { role: UserRole }) {
       setChangingPassword(false);
     }
   }
-  async function handleDeactivate() {
+  async function handleDeactivate(confirmed?: unknown) {
     if (deactivating) return;
     setDeactivateMessage("");
     if (!deactivatePassword) {
       setDeactivateMessage("Enter your current password to continue.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to deactivate your SolvMed account? You will be signed out and will no longer be able to access this account."
-    );
-    if (!confirmed) return;
+    if (confirmed !== true) {
+      setAsk("deactivate");
+      return;
+    }
+    setAsk(null);
     setDeactivating(true);
     try {
       const result = await deactivateCurrentAccount(deactivatePassword);
@@ -411,9 +439,13 @@ export default function ProfileView({ role }: { role: UserRole }) {
       setDeactivating(false);
     }
   }
-  function handleLogout() {
-    const confirmed = window.confirm("Are you sure you want to log out?");
-    if (!confirmed) return;
+  function handleLogout(confirmed?: unknown) {
+    if (confirmed !== true) {
+      setAsk("logout");
+      return;
+    }
+    setAsk(null);
+    toast.success("Logged out");
     logoutUser();
     router.replace("/login");
   }
@@ -433,8 +465,8 @@ export default function ProfileView({ role }: { role: UserRole }) {
     [
       prettyName(user.name),
       user.email,
-      `Blood group: ${data.blood || "Not added"}`,
-      `Emergency: ${data.emergency || "Not added"}`,
+      `Blood group: ${profile.blood || "Not added"}`,
+      `Emergency: ${profile.emergency.split("|").filter(Boolean).join(", ") || "Not added"}`,
     ].forEach((line, index) => {
       context.fillText(line, 40, 140 + index * 50, 560);
     });
@@ -710,6 +742,12 @@ export default function ProfileView({ role }: { role: UserRole }) {
               autoComplete="email"
             />
           </label>
+          {edit && profile.email.trim().toLowerCase() !== user.email && (
+            <label className={labelClass}>
+              Current Password (to change email)
+              <input className={input} type="password" autoComplete="current-password" value={emailPassword} onChange={(event) => setEmailPassword(event.target.value)} />
+            </label>
+          )}
           <label className={labelClass}>
             Phone Number
             <span className="relative block">
@@ -766,6 +804,26 @@ export default function ProfileView({ role }: { role: UserRole }) {
               placeholder="e.g. Administrator"
             />
           </label>
+          {([["division", "Division"], ["district", "District"], ["upazila", "Thana / Upazila"], ["postCode", "Post Code"], ["nid", "National ID (optional)"]] as const).map(([key, label]) => (
+            <label key={key} className={labelClass}>
+              {label}
+              <input className={input} disabled={!edit} maxLength={60} value={profile[key]} onChange={(event) => updateField(key, event.target.value)} />
+            </label>
+          ))}
+          <label className={labelClass}>
+            Marital Status
+            <select className={input} disabled={!edit} value={profile.maritalStatus} onChange={(event) => updateField("maritalStatus", event.target.value)}>
+              <option value="">Select status</option>
+              <option>Single</option>
+              <option>Married</option>
+              <option>Divorced</option>
+              <option>Widowed</option>
+            </select>
+          </label>
+          <label className={labelClass + " md:col-span-2 xl:col-span-3"}>
+            Bio
+            <textarea rows={3} maxLength={500} disabled={!edit} value={profile.bio} onChange={(event) => updateField("bio", event.target.value)} placeholder="A short note about yourself" className={input} />
+          </label>
           <label className={`${labelClass} md:col-span-2 xl:col-span-3`}>
             Residential Address
             <span className="relative block">
@@ -787,50 +845,8 @@ export default function ProfileView({ role }: { role: UserRole }) {
           </label>
         </div>
       </section>
-      {/* Patient medical information */}
       {role === "patient" && (
-        <section className={card}>
-          <div className="mb-5">
-            <h2 className="text-[15px] font-bold">
-              Basic Medical Information
-            </h2>
-            <p className="mt-1 text-[12px] text-slate-500">
-              Personal health details for better medical assistance.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {medicalFields.map(([key, label], index) => (
-              <label
-                key={key}
-                className={`block rounded-xl border p-4 text-[12px] font-semibold text-slate-600 ${
-                  [
-                    "border-red-100 bg-red-50/60",
-                    "border-sky-100 bg-sky-50/60",
-                    "border-amber-100 bg-amber-50/60",
-                    "border-emerald-100 bg-emerald-50/60",
-                    "border-slate-200 bg-slate-50",
-                  ][index]
-                } ${index === 4 ? "sm:col-span-2 xl:col-span-3" : ""}`}
-              >
-                {label}
-                <input
-                  className="mt-2 min-h-[42px] w-full rounded-lg border border-white bg-white/90 px-3 py-2 text-[13px] font-medium text-[#0A2D4D] outline-none focus:border-[#0B84C6] focus:ring-2 focus:ring-[#0B84C6]/10"
-                  value={data[key] || ""}
-                  onChange={(event) =>
-                    setData((previous) => ({
-                      ...previous,
-                      [key]: event.target.value,
-                    }))
-                  }
-                  placeholder={`Enter ${label.toLowerCase()}`}
-                />
-              </label>
-            ))}
-          </div>
-          <p className="mt-4 text-[10px] leading-5 text-slate-400">
-            Medical information is currently saved in this browser only.
-          </p>
-        </section>
+        <MedicalInfo values={profile} saved={extraFrom(user)} edit={edit} saving={saving} onChange={(key, value) => updateField(key, value)} onEdit={() => { setNote(""); setEdit(true); }} onSave={saveProfile} onCancel={cancelEdit} />
       )}
       {/* Admin quick management */}
       {isAdmin && (
@@ -1064,6 +1080,18 @@ export default function ProfileView({ role }: { role: UserRole }) {
           </div>
         </div>
       </section>
+      {ask && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+            <p className="text-[15px] font-bold">{ask === "logout" ? "Log out of SolvMed?" : "Deactivate your account?"}</p>
+            <p className="mt-2 text-[12px] text-slate-500">{ask === "logout" ? "You will return to the login page." : "You will be signed out and lose access to this account."}</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setAsk(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-[12px] font-bold">Cancel</button>
+              <button type="button" onClick={() => (ask === "logout" ? handleLogout(true) : handleDeactivate(true))} className="rounded-xl bg-red-600 px-4 py-2 text-[12px] font-bold text-white">{ask === "logout" ? "Log Out" : "Deactivate"}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Footer */}
       <div className="flex flex-col justify-between gap-2 px-1 text-[10px] text-slate-400 sm:flex-row">
         <p>SolvMed Account Center</p>
