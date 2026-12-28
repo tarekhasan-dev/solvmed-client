@@ -231,3 +231,11 @@ Developed for academic assignment and educational purposes.
 ## Author
 
 **Tarek Hasan**
+
+## Test accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Patient | PATIENT_EMAIL | PATIENT_PASSWORD |
+| Doctor | DOCTOR_EMAIL | DOCTOR_PASSWORD |
+| Admin | ADMIN_EMAIL | ADMIN_PASSWORD |
