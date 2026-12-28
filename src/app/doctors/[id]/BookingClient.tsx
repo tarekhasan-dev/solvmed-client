@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -21,6 +21,7 @@ export default function BookingClient() {
   const [needLogin, setNeedLogin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [appointmentId, setAppointmentId] = useState("");
   useEffect(() => {
     setRange({ min: day(1), max: day(60) });
     fetch(`${API}/api/doctors/${id}`)
@@ -53,6 +54,10 @@ export default function BookingClient() {
       const data = await res.json();
       if (res.status === 401) setNeedLogin(true);
       if (!res.ok) throw new Error(res.status === 403 ? "Only patient accounts can book." : data.message);
+      if (!data.appointmentId) {
+        throw new Error("Appointment was created, but its ID was not returned.");
+      }
+      setAppointmentId(String(data.appointmentId));
       setDone(true);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Could not book. Please try again.");
@@ -92,7 +97,11 @@ export default function BookingClient() {
             {done ? (
               <section role="status" className="rounded-3xl bg-white p-6 shadow-md">
                 <h2 className="text-xl font-extrabold">Appointment requested</h2>
-                <p className="mt-2 text-sm">{doctor.name}, {date} at {timeSlot}. Status: Pending.</p><Link href="/appointments" className="mt-3 inline-block text-sm font-bold underline">My appointments</Link>
+                <p className="mt-2 text-sm">{doctor.name}, {date} at {timeSlot}. Status: Pending.</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Link href={`/dashboard/patient/checkout?appointment=${appointmentId}`} className="inline-block rounded-full bg-[#15151A] px-5 py-2.5 text-sm font-bold text-white">Proceed to Payment</Link>
+                  <Link href="/appointments" className="inline-block rounded-full border border-slate-200 px-5 py-2.5 text-sm font-bold">My appointments</Link>
+                </div>
               </section>
             ) : (
               <form onSubmit={book} className="space-y-4 rounded-3xl bg-white p-6 shadow-md">

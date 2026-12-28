@@ -6,7 +6,11 @@ export type UserGender =
   | "Other"
   | "Prefer not to say"
   | "";
-export interface AuthUser {
+export const extraKeys = ["division", "district", "upazila", "postCode", "nid", "maritalStatus", "bio", "blood", "body", "allergy", "chronic", "emergency"] as const;
+export type ExtraProfile = Partial<Record<(typeof extraKeys)[number], string>>;
+export const extraFrom = (source: ExtraProfile | null) =>
+  Object.fromEntries(extraKeys.map((k) => [k, source?.[k]?.trim() || ""])) as Required<ExtraProfile>;
+export interface AuthUser extends ExtraProfile {
   id: string;
   name: string;
   email: string;
@@ -39,7 +43,8 @@ interface LoginData {
   email: string;
   password: string;
 }
-export interface UpdateProfileData {
+export interface UpdateProfileData extends ExtraProfile {
+  currentPassword?: string;
   name: string;
   email: string;
   phone?: string;

@@ -19,6 +19,7 @@ const patientMenu: MenuSection[] = [
       { label: "My Appointments", href: "/dashboard/patient/appointments", icon: "calendar-days" },
       { label: "Health Records", href: "/dashboard/patient/records", icon: "file-heart" },
       { label: "Family Members", href: "/dashboard/patient/family", icon: "users" },
+      { label: "Make Payment", href: "/dashboard/patient/checkout", icon: "wallet" },
       { label: "Payment History", href: "/dashboard/patient/payments", icon: "wallet" },
     { label: "Health Packages", href: "/health-packages", icon: "wallet" },
     ],
