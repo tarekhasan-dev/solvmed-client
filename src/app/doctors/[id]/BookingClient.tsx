@@ -114,10 +114,23 @@ export default function BookingClient() {
                 <div>
                   <p className="text-sm font-bold">Time</p>
                   <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
-                    {open.filter((s) => s.date === date).map((s) => (
-                      <button key={s.time} type="button" aria-pressed={timeSlot === s.time} onClick={() => setTimeSlot(s.time)} className={`rounded-2xl border px-2 py-2 text-xs font-bold ${timeSlot === s.time ? "border-[#15151A] bg-[#15151A] text-white" : "border-slate-200"}`}>{s.time}<span className="block font-normal">{s.mode} | BDT {s.fee}</span></button>
-                    ))}
-                    {!dates.length && <p className="col-span-full text-sm text-slate-500">No slots available right now.</p>}</div>
+                    {["Morning", "Afternoon", "Evening"].map((part) => {
+                      const list = open.filter((s) => {
+                        const hour = (Number(s.time.slice(0, 2)) % 12) + (s.time.endsWith("PM") ? 12 : 0);
+                        return s.date === date && part === (hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening");
+                      });
+                      return list.length > 0 && (
+                        <div key={part} className="col-span-full">
+                          <p className="mb-1 text-xs font-bold text-slate-500">{part}</p>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {list.map((s) => (
+                              <button key={s.time} type="button" aria-pressed={timeSlot === s.time} onClick={() => setTimeSlot(s.time)} className={`rounded-2xl border px-2 py-2 text-xs font-bold ${timeSlot === s.time ? "border-[#15151A] bg-[#15151A] text-white" : "border-slate-200"}`}>{s.time}<span className="block font-normal">{s.mode} | BDT {s.fee}</span></button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {!date && dates.length > 0 && <p className="col-span-full text-sm text-slate-500">Choose a date first.</p>}{!dates.length && <p className="col-span-full text-sm text-slate-500">No slots available right now.</p>}</div>
                 </div>
                 <label className="block text-sm font-bold">Your problem (optional)
                   <textarea rows={3} maxLength={500} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} className={`${field} mt-1`} />
