@@ -4,6 +4,7 @@ const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace
 type Booking = { id: string; name: string; date: string; time: string; type: string; patient?: string; phone?: string };
 type Props = { initial: Booking | null; visits: Booking[]; today: string; onSave: (...items: Booking[]) => void };
 type Doctor = { _id: string; name: string; department: string; location?: string; fee?: number; chamberDays?: number[]; chamber?: { name: string; slots?: string[] } };
+type Slot = { date: string; time: string; fee: number; mode: string };
 type Pick = { doctor: Doctor; date: string; time: string };
 const day = (offset: number) => new Date(Date.now() + 6 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
 const label = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -16,6 +17,7 @@ export default function BookingForm({ initial }: Props) {
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [open, setOpen] = useState<Slot[]>([]);
   const [name, setName] = useState(initial?.patient ?? "");
   const [phone, setPhone] = useState(initial?.phone ?? "");
   const [symptoms, setSymptoms] = useState("");
@@ -30,6 +32,7 @@ export default function BookingForm({ initial }: Props) {
   }, []);
   const clear = () => {
     setDoctor(null);
+    setOpen([]);
     setDate("");
     setTime("");
   };
@@ -41,6 +44,8 @@ export default function BookingForm({ initial }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setDoctor({ ...data.doctor, _id: id });
+      const free = await fetch(`${API}/api/appointments/available/${id}`).then((r) => r.json());
+      setOpen(free.slots ?? []);
     } catch {
       setMessage("Could not load this doctor.");
     }
@@ -80,7 +85,7 @@ export default function BookingForm({ initial }: Props) {
     window.location.href = "/dashboard/patient/checkout";
   }
   const groups = ["All", ...Array.from(new Set(doctors.map((d) => d.department)))];
-  const dates = doctor ? Array.from({ length: 30 }, (_, i) => day(i + 1)).filter((d) => doctor.chamberDays?.includes(new Date(`${d}T00:00:00Z`).getUTCDay())).slice(0, 6) : [];
+  const dates = Array.from(new Set(open.map((s) => s.date))).slice(0, 12);  const picked = open.find((s) => s.date === date && s.time === time);
   return (
     <form onSubmit={book} className="grid items-start gap-4 text-[#0A2D4D] lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-4">
@@ -102,12 +107,12 @@ export default function BookingForm({ initial }: Props) {
           <h3 className="mb-4 font-extrabold">2. Pick date and time</h3>
           {!doctor && <p className="text-sm text-slate-500">Choose a doctor first.</p>}
           <div className="flex flex-wrap gap-2">
-            {dates.map((d) => <button key={d} type="button" aria-pressed={date === d} onClick={() => setDate(d)} className={chip(date === d)}>{label(d)}</button>)}
+            {dates.map((d) => <button key={d} type="button" aria-pressed={date === d} onClick={() => { setDate(d); setTime(""); }} className={chip(date === d)}>{label(d)}</button>)}
           </div>
           {doctor && (
             <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-              {doctor.chamber?.slots?.map((s) => <button key={s} type="button" aria-pressed={time === s} onClick={() => setTime(s)} className={chip(time === s)}>{s}</button>)}
-            </div>
+              {open.filter((s) => s.date === date).map((s) => <button key={s.time} type="button" aria-pressed={time === s.time} onClick={() => setTime(s.time)} className={chip(time === s.time)}>{s.time} | {s.mode} | BDT {s.fee}</button>)}
+              {!dates.length && <p className="text-sm text-slate-500">No slots available right now.</p>}</div>
           )}
         </section>
         <section className={box}>
@@ -122,7 +127,7 @@ export default function BookingForm({ initial }: Props) {
       <aside style={{ background: "linear-gradient(160deg, #0A2D4D, #0B4A75)" }} className="rounded-3xl p-6 text-white shadow-xl lg:sticky lg:top-28">
         <h3 className="text-lg font-extrabold">Your appointment</h3>
         <dl className="mt-4 space-y-3 text-sm">
-          {[["Doctor", doctor?.name], ["Place", doctor?.chamber?.name], ["Date", date && label(date)], ["Time", time], ["Fee", doctor?.fee ? `\u09F3${doctor.fee}` : ""]].map(([key, value]) => (
+          {[["Doctor", doctor?.name], ["Place", doctor?.chamber?.name], ["Date", date && label(date)], ["Time", time], ["Fee", picked ? `BDT ${picked.fee}` : ""]].map(([key, value]) => (
             <div key={key} className="flex justify-between gap-3 border-b border-white/15 pb-2">
               <dt className="text-white/60">{key}</dt>
               <dd className="text-right font-bold">{value || "Not set"}</dd>

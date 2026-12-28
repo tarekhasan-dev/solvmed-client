@@ -40,7 +40,7 @@ const doctorMenu: MenuSection[] = [
       { label: "My Profile", href: "/dashboard/doctor/profile", icon: "user-round" },
       { label: "Appointments", href: "/dashboard/doctor/appointments", icon: "calendar-days" },
       { label: "My Patients", href: "/dashboard/doctor/patients", icon: "users" },
-      { label: "Schedule & Availability", href: "/dashboard/doctor/schedule", icon: "clock" },
+      { label: "Schedule & Availability", href: "/dashboard/doctor/slots", icon: "clock" },
       { label: "Clinic Management", href: "/dashboard/doctor/clinic", icon: "hospital" },
     ],
   },
