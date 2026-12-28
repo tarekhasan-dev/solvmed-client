@@ -68,7 +68,7 @@ const adminMenu: MenuSection[] = [
     title: "PLATFORM MANAGEMENT",
     items: [
       { label: "User Management", href: "/dashboard/admin/users", icon: "users", description: "Patients & Operators" },
-      { label: "Doctor Management", href: "/dashboard/admin/doctors", icon: "stethoscope", badge: "28 Pending" },
+      { label: "Doctor Management", href: "/dashboard/admin/doctors", icon: "stethoscope" },
       { label: "Clinic Management", href: "/dashboard/admin/clinics", icon: "hospital" },
       { label: "Appointment Logs", href: "/dashboard/admin/appointments", icon: "calendar-days" },
       { label: "Departments & Specialties", href: "/dashboard/admin/departments", icon: "panels-top-left" },
@@ -77,7 +77,7 @@ const adminMenu: MenuSection[] = [
   {
     title: "SYSTEM & SUPPORT",
     items: [
-      { label: "Support Tickets", href: "/dashboard/admin/support", icon: "life-buoy", badge: "4 New" },
+      { label: "Support Tickets", href: "/dashboard/admin/support", icon: "life-buoy" },
       { label: "System Logs & Audit", href: "/dashboard/admin/activity", icon: "activity" },
       { label: "Settings", href: "/dashboard/admin/settings", icon: "settings" },
     ],

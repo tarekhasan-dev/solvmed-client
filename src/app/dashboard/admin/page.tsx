@@ -1,5 +1,6 @@
-﻿import AdminOverview from "@/components/dashboard/AdminOverview";
+import AdminPanel from "@/components/dashboard/AdminPanel";
+
 export const instant = false;
-export default function AdminDashboardPage() {
-  return <AdminOverview />;
+export default function Page() {
+  return <AdminPanel view="overview" />;
 }
