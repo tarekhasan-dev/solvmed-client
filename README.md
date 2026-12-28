@@ -1,4 +1,6 @@
-﻿# SolvMed
+﻿
+
+# SolvMed
 ### Healthcare Appointment & Telehealth Management Platform
 SolvMed is a full-stack, role-based healthcare platform designed to simplify access to medical specialists and healthcare services. It aims to connect patients, doctors, and clinics through a centralized digital ecosystem for appointment management, consultation scheduling, and healthcare administration.
 The platform is being developed with a focus on accessibility, secure authentication, efficient appointment management, and a user-friendly healthcare experience.

@@ -47,6 +47,7 @@ const doctorMenu: MenuSection[] = [
   {
     title: "MANAGEMENT",
     items: [
+      { label: "Analytics", href: "/dashboard/doctor/analytics", icon: "chart-no-axes-combined" },
       { label: "Consultation Fees", href: "/dashboard/doctor/fees", icon: "badge-dollar-sign" },
       { label: "Earnings & Transactions", href: "/dashboard/doctor/earnings", icon: "wallet" },
       { label: "Patient Reviews", href: "/dashboard/doctor/reviews", icon: "star" },
