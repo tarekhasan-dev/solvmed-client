@@ -11,8 +11,9 @@ const badges = [
 const socials = [
   { name: "Facebook", href: "", path: "M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z" },
   { name: "YouTube", href: "", path: "M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2zm6 3v6l5-3z" },
-  { name: "LinkedIn", href: "", path: "M4 9h4v12H4zM4 3h4v4H4zM10 9h4v2c1-3 7-3 7 2v8h-4v-7c0-2-3-2-3 0v7h-4z" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/tarekhasan-dev/", path: "M4 9h4v12H4zM4 3h4v4H4zM10 9h4v2c1-3 7-3 7 2v8h-4v-7c0-2-3-2-3 0v7h-4z" },
   { name: "Instagram", href: "", path: "M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 4a4 4 0 110 8 4 4 0 010-8zm0 2a2 2 0 100 4 2 2 0 000-4z" },
+  { name: "X", href: "", path: "M3 3h5l4.5 6.2L18 3h2.5l-6.8 7.8L21 21h-5l-4.9-6.8L5 21H2.5l7.4-8.5zM6.5 4.8l10.5 14.4h1.5L8 4.8z" },
   { name: "GitHub", href: "https://github.com/tarekhasan-dev", path: "M12 2a10 10 0 00-3 19.500V18c-3 .5-3.500-1.500-4.500-2 1-.5 2 1.500 4.500 1l.5-1.500C6 15 4.500 13.500 4.500 10.500c0-1 .5-2 1-2.500-.2-.5-.4-1.500.2-3 1 0 2.300 1 2.800 1.300a12 12 0 017 0C16 6 17.300 5 18.300 5c.6 1.500.4 2.500.2 3 .5.5 1 1.500 1 2.500 0 3-1.500 4.500-5 5l.5 1.500v4.500A10 10 0 0012 2z" },
 ];
 function Heading({ children }: { children: React.ReactNode }) {
@@ -58,7 +59,7 @@ export default function Footer() {
             </div>
             <p className="mb-3 mt-5 text-[11px] font-bold uppercase tracking-widest">Connect with us</p>
             <div className="flex gap-2.5">
-              {socials.map(({ name, href, path }) => (
+              {socials.filter((s) => s.href || ["Facebook", "Instagram", "X"].includes(s.name)).map(({ name, href, path }) => (
                 <a key={name} href={href || undefined} target="_blank" rel="noreferrer" aria-label={name} className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-[#0B6FAE] hover:bg-sky-200">
                   <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path fillRule="evenodd" d={path} /></svg>
                 </a>
