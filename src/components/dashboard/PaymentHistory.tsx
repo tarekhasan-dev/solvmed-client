@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Download, Pencil, Trash2, Wallet } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { toast } from "sonner";
+import { call, receipt } from "@/lib/receipt";
 import PaymentInsights from "@/components/dashboard/PaymentInsights";
 type Row = Record<string, string>;
 const categories = ["Consultation", "Test", "Medicine", "Other"];
@@ -15,7 +16,7 @@ const total = (list: Row[]) => list.reduce((sum, r) => sum + Number(r.amount || 
 function Payments({ email }: { email: string }) {
   const key = `solvmed_${email}_payments`;
   const budgetKey = `solvmed_${email}_budget`;
-  const [rows, setRows] = useState<Row[]>(() => {
+  const [manual, setRows] = useState<Row[]>(() => {
     try { return JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { return []; }
   });
   const [budget, setBudget] = useState(() => localStorage.getItem(budgetKey) ?? "");
@@ -23,7 +24,25 @@ function Payments({ email }: { email: string }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [month, setMonth] = useState("");
-  const save = (next: Row[]) => {
+  const [online, setOnline] = useState<Row[]>([]);
+  useEffect(() => {
+    call("/api/payments/my")
+      .then((data) => setOnline(data.payments.map((p: any) => ({
+        id: "online-" + p._id,
+        name: p.appointment?.doctor?.user?.name ?? "Doctor consultation",
+        amount: String(p.amount),
+        date: new Date(p.paidAt || p.createdAt || Date.now()).toLocaleDateString("en-CA"),
+        type: "Consultation",
+        method: p.method || "SSLCommerz",
+        info: p.transactionId + (p.status === "Paid" ? "" : " - " + p.status),
+        status: p.status,
+        raw: JSON.stringify(p),
+      }))))
+      .catch(() => toast.error("Could not load online payments."));
+  }, []);
+  const rows = [...manual, ...online.filter((r) => r.status === "Paid")];
+  const save = (list: Row[]) => {
+    const next = list.filter((r) => !r.status);
     setRows(next);
     localStorage.setItem(key, JSON.stringify(next));
   };
@@ -47,7 +66,7 @@ function Payments({ email }: { email: string }) {
   const peak = Math.max(...months.map((m) => m.sum), 1);
   const all = total(rows);
   const used = Number(budget) > 0 ? Math.round((thisMonth / Number(budget)) * 100) : 0;
-  const shown = rows
+  const shown = [...rows, ...online.filter((r) => r.status !== "Paid")]
     .filter((r) => (category === "All" || r.type === category) && (!month || r.date.startsWith(month)) && `${r.name} ${r.type} ${r.method ?? ""} ${r.info ?? ""}`.toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date));
   const download = () => {
@@ -59,7 +78,15 @@ function Payments({ email }: { email: string }) {
     link.click();
     URL.revokeObjectURL(link.href);
   };
-  const actions = (r: Row) => (
+  const actions = (r: Row) => r.status ? (
+    <div className="mt-2 flex justify-end xl:mt-0">
+      {r.status === "Paid" ? (
+        <button type="button" onClick={() => receipt(JSON.parse(r.raw))} className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 px-3 py-2 text-xs font-bold text-blue-700"><Download size={14} /> Receipt</button>
+      ) : (
+        <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">{r.status}</span>
+      )}
+    </div>
+  ) : (
     <div className="flex justify-end gap-1">
       <button type="button" aria-label={`Edit ${r.name}`} onClick={() => { setEditing(r); document.getElementById("payment-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Pencil size={15} /></button>
       <button type="button" aria-label={`Delete ${r.name}`} onClick={() => { toast(`Delete ${r.name}?`, { action: { label: "Delete", onClick: () => { save(rows.filter((x) => x.id !== r.id)); setEditing(null); } } }); }} className="rounded-lg p-2 text-red-500 hover:bg-red-50"><Trash2 size={15} /></button>
@@ -76,7 +103,7 @@ function Payments({ email }: { email: string }) {
       <header className="flex flex-col gap-4 rounded-3xl bg-[#0A2D4D] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div>
           <h1 className="flex items-center gap-3 text-2xl font-extrabold !text-white sm:text-3xl"><Wallet /> Payment History</h1>
-          <p className="mt-2 text-sm !text-white/75">Your own record of medical spending. These are not verified receipts.</p>
+          <p className="mt-2 text-sm !text-white/75">Your online payments and your own spending records.</p>
         </div>
         <button type="button" onClick={download} className="flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#0A2D4D]"><Download size={16} /> Export CSV</button>
       </header>
@@ -89,7 +116,7 @@ function Payments({ email }: { email: string }) {
           </div>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <section className={card}>
           <h2 className="font-extrabold">Last 6 months</h2>
           <div className="mt-4 flex h-40 items-end gap-2">
@@ -145,8 +172,8 @@ function Payments({ email }: { email: string }) {
           <select aria-label="Category filter" value={category} onChange={(e) => setCategory(e.target.value)} className={field}>{["All", ...categories].map((c) => <option key={c}>{c}</option>)}</select>
           <input type="month" aria-label="Month filter" value={month} onChange={(e) => setMonth(e.target.value)} className={field} />
         </div>
-        <p className="mt-4 flex justify-between text-sm font-bold"><span>{shown.length} payments</span><span>{money(total(shown))}</span></p>
-        <table className="mt-3 hidden w-full text-left text-sm md:table">
+        <p className="mt-4 flex justify-between text-sm font-bold"><span>{shown.length} payments</span><span>{money(total(shown.filter((r) => !r.status || r.status === "Paid")))}</span></p>
+        <table className="mt-3 hidden w-full text-left text-sm xl:table">
           <thead className="bg-slate-50 text-xs text-slate-500">
             <tr>{["Date", "Paid to", "Category", "Method", "Amount", ""].map((h) => <th key={h} className="px-3 py-3">{h}</th>)}</tr>
           </thead>
@@ -154,7 +181,7 @@ function Payments({ email }: { email: string }) {
             {shown.map((r) => (
               <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50">
                 <td className="whitespace-nowrap px-3 py-3">{r.date}</td>
-                <td className="break-words px-3 py-3 font-bold">{r.name}{r.info && <span className="block text-xs font-normal text-slate-500">{r.info}</span>}</td>
+                <td className="break-words px-3 py-3 font-bold">{r.name}{r.info && <span className="block break-all text-xs font-normal text-slate-500">{r.info}</span>}</td>
                 <td className="px-3 py-3">{r.type}</td>
                 <td className="px-3 py-3">{r.method || "-"}</td>
                 <td className="px-3 py-3 font-extrabold">{money(Number(r.amount))}</td>
@@ -163,11 +190,11 @@ function Payments({ email }: { email: string }) {
             ))}
           </tbody>
         </table>
-        <div className="mt-3 space-y-3 md:hidden">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:hidden">
           {shown.map((r) => (
             <article key={r.id} className="rounded-xl border border-slate-200 p-4">
               <p className="flex justify-between gap-3 font-bold"><span className="min-w-0 break-words">{r.name}</span><span>{money(Number(r.amount))}</span></p>
-              <p className="mt-1 text-xs text-slate-500">{[r.date, r.type, r.method, r.info].filter(Boolean).join(" \u00B7 ")}</p>
+              <p className="mt-1 break-all text-xs text-slate-500">{[r.date, r.type, r.method, r.info].filter(Boolean).join(" \u00B7 ")}</p>
               {actions(r)}
             </article>
           ))}
