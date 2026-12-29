@@ -66,63 +66,95 @@ export default function PaymentResult({ status }: { status: string }) {
     try { await receipt(payment); } catch { toast.error("Could not create the invoice."); }
     setBusy(false);
   };
+  const left = a ? daysLeft(a.appointmentDate) : -1;
+  const steps = [["Booked", true], ["Paid", paid], ["Visit", a?.status === "Completed"]] as const;
   return (
     <MotionConfig reducedMotion="user">
-      <main className="min-h-screen bg-slate-50 px-4 py-14 text-[#0A2D4D]">
-        <div className="mx-auto max-w-2xl space-y-5">
-          <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className={`${card} text-center`}>
-            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", delay: 0.2 }} className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full text-white ${paid ? "bg-emerald-500" : failed ? "bg-rose-500" : "bg-amber-500"}`}>
-              {paid ? <Check size={40} /> : failed ? <X size={40} /> : <Loader2 size={36} className={loading ? "animate-spin" : ""} />}
-            </motion.span>
-            <h1 className="mt-5 text-2xl font-extrabold">{title}</h1>
-            <p className="mt-2 text-sm text-slate-500">{note}</p>
-            {paid && <p className="mt-4 text-4xl font-extrabold">৳{payment.amount.toLocaleString("en-US")}</p>}
-          </motion.section>
+      <main className="min-h-screen bg-gradient-to-b from-emerald-50 via-slate-50 to-white px-4 py-10 text-[#0A2D4D]">
+        <div className="mx-auto max-w-5xl space-y-6">
+          <motion.header initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className={`relative overflow-hidden rounded-[32px] bg-gradient-to-r p-7 text-white shadow-xl ${paid ? "from-emerald-600 to-teal-500" : failed ? "from-rose-600 to-orange-500" : "from-amber-500 to-yellow-500"}`}>
+            {paid && Array.from({ length: 14 }, (_, i) => (
+              <motion.span key={i} aria-hidden className="absolute top-0 h-3 w-1.5 rounded-full bg-white/60" style={{ left: `${5 + i * 7}%` }} animate={{ y: [-20, 160], rotate: 360, opacity: [1, 0] }} transition={{ duration: 2.2, delay: (i % 5) * 0.15, repeat: 2 }} />
+            ))}
+            <div className="relative flex flex-wrap items-center gap-5">
+              <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", delay: 0.2 }} className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-emerald-600 shadow-lg">
+                {paid ? <Check size={42} strokeWidth={3} /> : failed ? <X size={40} className="text-rose-600" /> : <Loader2 size={36} className={loading ? "animate-spin text-amber-600" : "text-amber-600"} />}
+              </motion.span>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl font-extrabold !text-white sm:text-3xl">{title}</h1>
+                <p className="mt-1 text-sm !text-white/85">{note}</p>
+              </div>
+              {paid && <p className="text-4xl font-extrabold !text-white">৳{payment.amount.toLocaleString("en-US")}</p>}
+            </div>
+          </motion.header>
           {payment && (
-            <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className={card}>
-              <h2 className="font-extrabold">Receipt details</h2>
-              <dl className="mt-3 divide-y divide-slate-100 text-sm">
-                {[["Status", payment.status], ["Doctor", doctor], ["Paid on", payment.paidAt ? new Date(payment.paidAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "Not paid"], ["Method", payment.paymentMethod ?? "SSLCommerz"]].map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-4 py-2.5"><dt className="text-slate-500">{label}</dt><dd className="text-right font-bold">{value}</dd></div>
-                ))}
-                <div className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-slate-500">Transaction</dt>
-                  <dd className="flex min-w-0 items-center gap-2 font-bold">
-                    <span className="break-all text-right">{payment.transactionId}</span>
-                    <button type="button" aria-label="Copy transaction ID" onClick={() => navigator.clipboard.writeText(payment.transactionId).then(() => toast.success("Copied"))}><Copy size={15} /></button>
-                  </dd>
-                </div>
-              </dl>
-              {paid && <button type="button" disabled={busy} onClick={download} className={`${button} mt-4 w-full bg-[#0A2D4D] text-white disabled:opacity-60`}><Download size={16} /> {busy ? "Preparing..." : "Download PDF invoice"}</button>}
-            </motion.section>
-          )}
-          {paid && a && (
-            <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className={card}>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-extrabold">Your appointment</h2>
-                {daysLeft(a.appointmentDate) >= 0 && <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">{when(a.appointmentDate)}</span>}
-              </div>
-              <div className="mt-3 space-y-2 text-sm">
-                <p className="flex items-center gap-2"><CalendarDays size={16} className="text-sky-600" /> {day(a.appointmentDate)}</p>
-                <p className="flex items-center gap-2"><Clock size={16} className="text-sky-600" /> {a.timeSlot} with {doctor}</p>
-                {place && <p className="flex items-center gap-2"><MapPin size={16} className="text-sky-600" /> {place}</p>}
-              </div>
-              <button type="button" onClick={() => addToCalendar(a._id, a.appointmentDate, a.timeSlot, doctor)} className={`${button} mt-4 w-full border border-slate-200`}><CalendarPlus size={16} /> Add to calendar</button>
-              <p className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Arrive 10 minutes early. Bring this invoice, your previous reports and your current medicines.</p>
-            </motion.section>
-          )}
-          {upcoming.length > 0 && (
-            <section className={card}>
-              <h2 className="font-extrabold">Other upcoming visits</h2>
-              {upcoming.map((v) => (
-                <div key={v.id} className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3 text-sm">
-                  <span><b className="block">{v.doctor}</b><span className="text-slate-500">{day(v.date)}, {v.timeSlot}</span></span>
-                  <span className="text-right text-xs font-bold">{when(v.date)}<br />{v.status}</span>
-                </div>
+            <ol className="flex items-center rounded-full border border-slate-200 bg-white px-5 py-3 shadow-sm">
+              {steps.map(([label, done], i) => (
+                <li key={label} className={`flex items-center gap-2 text-sm font-bold ${i ? "flex-1" : ""}`}>
+                  {i > 0 && <span className={`mx-2 h-1 flex-1 rounded-full ${done ? "bg-emerald-500" : "bg-slate-200"}`} />}
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-full ${done ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-500"}`}>{done ? <Check size={14} /> : i + 1}</span>
+                  {label}
+                </li>
               ))}
-            </section>
+            </ol>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            {payment && (
+              <motion.section initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+                <div className="flex items-center justify-between bg-[#0A2D4D] px-6 py-4 text-white">
+                  <h2 className="font-extrabold !text-white">Receipt</h2>
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">{payment.status}</span>
+                </div>
+                <dl className="grid grid-cols-2 gap-4 p-6 text-sm">
+                  {[["Doctor", doctor], ["Method", payment.paymentMethod ?? "SSLCommerz"], ["Paid on", payment.paidAt ? new Date(payment.paidAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "Not paid"], ["Amount", `৳${payment.amount.toLocaleString("en-US")}`]].map(([label, value]) => (
+                    <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-0.5 font-bold">{value}</dd></div>
+                  ))}
+                </dl>
+                <div className="border-t-2 border-dashed border-slate-200 p-6">
+                  <p className="text-xs text-slate-500">Transaction ID</p>
+                  <button type="button" onClick={() => navigator.clipboard.writeText(payment.transactionId).then(() => toast.success("Copied"))} className="mt-1 flex w-full items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3 text-left font-mono text-xs font-bold hover:bg-slate-100">
+                    <span className="break-all">{payment.transactionId}</span><Copy size={15} className="shrink-0" />
+                  </button>
+                  {paid && <button type="button" disabled={busy} onClick={download} className={`${button} mt-4 w-full bg-[#0A2D4D] text-white disabled:opacity-60`}><Download size={16} /> {busy ? "Preparing..." : "Download PDF invoice"}</button>}
+                </div>
+              </motion.section>
+            )}
+            <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="space-y-6">
+              {paid && a && (
+                <section className={card}>
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-sky-600 to-indigo-600 text-white">
+                      <span className="text-2xl font-extrabold">{left > 0 ? left : left === 0 ? "Today" : <Check />}</span>
+                      {left > 0 && <span className="text-[11px] font-bold">{left === 1 ? "day left" : "days left"}</span>}
+                    </div>
+                    <div className="min-w-0"><p className="text-xs font-bold uppercase text-sky-600">Your appointment</p><p className="truncate text-lg font-extrabold">{doctor}</p></div>
+                  </div>
+                  <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-4 text-sm">
+                    <p className="flex items-center gap-2"><CalendarDays size={16} className="text-sky-600" /> {day(a.appointmentDate)}</p>
+                    <p className="flex items-center gap-2"><Clock size={16} className="text-sky-600" /> {a.timeSlot}</p>
+                    {place && <p className="flex items-center gap-2"><MapPin size={16} className="text-sky-600" /> {place}</p>}
+                  </div>
+                  <button type="button" onClick={() => addToCalendar(a._id, a.appointmentDate, a.timeSlot, doctor)} className={`${button} mt-4 w-full bg-sky-50 text-sky-700`}><CalendarPlus size={16} /> Add to calendar</button>
+                  <p className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Arrive 10 minutes early. Bring this invoice, your previous reports and your current medicines.</p>
+                </section>
+              )}
+              {upcoming.length > 0 && (
+                <section className={card}>
+                  <h2 className="font-extrabold">Other upcoming visits</h2>
+                  <ul className="mt-4 space-y-4 border-l-2 border-sky-100 pl-5">
+                    {upcoming.map((v) => (
+                      <li key={v.id} className="relative flex justify-between gap-3 text-sm">
+                        <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-sky-500" />
+                        <span><b className="block">{v.doctor}</b><span className="text-xs text-slate-500">{day(v.date)}, {v.timeSlot}</span></span>
+                        <span className="shrink-0 text-right text-xs font-bold">{when(v.date)}<span className={`mt-1 block rounded-full px-2 py-0.5 ${v.status === "Confirmed" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{v.status}</span></span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </motion.div>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
             <Link href="/dashboard/patient/appointments" className={`${button} border border-slate-200 bg-white`}>My appointments</Link>
             <Link href={failed ? "/dashboard/patient/checkout" : "/dashboard/patient/payments"} className={`${button} bg-[#0A2D4D] text-white`}>{failed ? "Try again" : "Payment history"}</Link>
           </div>

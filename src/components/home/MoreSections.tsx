@@ -1,4 +1,5 @@
 "use client";
+import MembersOnly from "@/components/MembersOnly";
 import WhyChoose from "@/components/home/WhyChoose";
 
 
@@ -34,7 +35,7 @@ export default function MoreSections() {
                 <p className="mt-1 text-sm text-rose-700">Call 999 or go to the nearest hospital.</p>
               </div>
             </div>
-            <RobotAssistant />
+            <MembersOnly><RobotAssistant /></MembersOnly>
           </div>
         </section>
       </div>

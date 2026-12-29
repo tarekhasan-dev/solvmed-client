@@ -1,4 +1,5 @@
 "use client";
+import MembersOnly from "@/components/MembersOnly";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PippaChat from "@/components/ai/PippaChat";
@@ -94,7 +95,7 @@ export default function AiAssistantPage() {
             <a href="tel:999" className="flex items-center justify-center gap-2 rounded-full bg-red-50 py-3 text-sm font-bold text-red-700"><Phone size={16} /> Emergency? Call 999</a>
           </aside>
           <div className="h-[calc(100dvh-110px)] min-h-[520px] overflow-hidden rounded-[28px] bg-white shadow-xl shadow-orange-900/10 lg:h-[calc(100dvh-170px)] lg:min-h-[600px]">
-            <PippaChat />
+            <MembersOnly><PippaChat /></MembersOnly>
           </div>
         </div>
       </main>

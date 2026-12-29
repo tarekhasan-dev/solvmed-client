@@ -29,6 +29,7 @@ const patientMenu: MenuSection[] = [
     title: "ACCOUNT",
     items: [
       { label: "Notifications", href: "/dashboard/patient/notifications", icon: "bell" },
+      { label: "Help & Complaints", href: "/contact", icon: "life-buoy" },
       { label: "Account Settings", href: "/dashboard/patient/settings", icon: "settings" },
     ],
   },
@@ -53,6 +54,7 @@ const doctorMenu: MenuSection[] = [
       { label: "Consultation Fees", href: "/dashboard/doctor/fees", icon: "badge-dollar-sign" },
       { label: "Earnings & Transactions", href: "/dashboard/doctor/earnings", icon: "wallet" },
       { label: "Patient Reviews", href: "/dashboard/doctor/reviews", icon: "star" },
+      { label: "Help & Complaints", href: "/contact", icon: "life-buoy" },
       { label: "Account Settings", href: "/dashboard/doctor/settings", icon: "settings" },
     ],
   },

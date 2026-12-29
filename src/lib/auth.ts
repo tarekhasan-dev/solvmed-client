@@ -1,4 +1,4 @@
-﻿const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 export type UserRole = "patient" | "doctor" | "admin";
 export type UserGender =
   | "Male"
@@ -133,6 +133,13 @@ export async function deactivateCurrentAccount(
   );
 }
 export function logoutUser(): void {
+  if (typeof window !== "undefined" && localStorage.getItem("solvmed_token")) {
+    fetch((process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api\/?$|\/$/, "") + "/api/logs/logout", { method: "POST", keepalive: true, headers: { Authorization: "Bearer " + localStorage.getItem("solvmed_token") } }).catch(() => {});
+  }
+  if (typeof window !== "undefined" && localStorage.getItem("solvmed_token")) {
+    sessionStorage.setItem("solvmed_logged_out", "1");
+    window.dispatchEvent(new Event("solvmed-logout"));
+  }
   localStorage.removeItem("solvmed_token");
 }
 export function getDashboardPath(role: UserRole): string {

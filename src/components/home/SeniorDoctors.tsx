@@ -1,4 +1,5 @@
 "use client";
+import MembersOnly from "@/components/MembersOnly";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -71,7 +72,7 @@ function Name({ doctor, active, className }: { doctor: Doctor; active: boolean; 
       <div className="relative mx-auto flex w-full max-w-[370px] flex-col items-center bg-transparent py-0 text-center">
         {[first].map((d) => (
           <div key={d._id} className="flex w-full flex-col items-center">
-            <PippaBuddy src="/images/robot.png" />
+            <MembersOnly><PippaBuddy src="/images/robot.png" /></MembersOnly>
             <LiveCards />
           </div>
         ))}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { toast as notify } from "sonner";
 import { motion, MotionConfig } from "framer-motion";
 import { BadgeCheck, Briefcase, CalendarDays, Baby, Bone, Brain, HeartPulse, MapPin, Search, Sparkles, Star, Stethoscope } from "lucide-react";
 import Navbar from "@/components/home/Navbar";
@@ -56,7 +57,7 @@ export default function DoctorsPage() {
         if (control.signal.aborted) return;
         setDoctors([]);
         setTotal(0);
-        setToast("Could not load doctors. Please try again.");
+        notify.error("Could not load doctors. Please try again.");
       }
       if (!control.signal.aborted) setLoading(false);
     }, 350);

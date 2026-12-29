@@ -1,10 +1,11 @@
+import MembersOnly from "@/components/MembersOnly";
 import PippaGuide from "@/components/PippaGuide";
 import PippaPopup from "@/components/PippaPopup";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Anton, Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { Toaster } from "sonner";
+import SmartToaster from "@/components/SmartToaster";
 import "./globals.css";
 import { ThemeSync } from "@/components/user-menu/MenuExtras";
 import { Suspense } from "react";
@@ -43,11 +44,11 @@ export default function RootLayout({
         {children}
         <Suspense fallback={null}><SiteFooter /></Suspense>
         <ThemeSync />
-        <PippaPopup />
+        <MembersOnly><PippaPopup /></MembersOnly>
         <Suspense fallback={null}>
-          <PippaGuide />
+          <MembersOnly><PippaGuide /></MembersOnly>
         </Suspense>
-        <Toaster position="top-right" richColors />
+        <SmartToaster />
       </body>
     </html>
   );
